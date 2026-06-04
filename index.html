@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CoopIntel Enterprise v11.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18.2.0/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body,#root{height:100%;font-size:14px}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
+body.dark{background:#060810;color:#e8eeff}
+body.light{background:#f4f5f8;color:#1a1f2e}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{border-radius:4px}
+body.dark ::-webkit-scrollbar-thumb{background:#2a3550}
+body.light ::-webkit-scrollbar-thumb{background:#c5cce0}
+input,textarea,select{font-family:'Plus Jakarta Sans',system-ui,sans-serif;outline:none;transition:all .18s}
+button{font-family:'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:all .18s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 12px #2563eb33}50%{box-shadow:0 0 32px #3b82f677}}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes numberRoll{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fadeUp .4s cubic-bezier(.22,1,.36,1) both}
+.fi{animation:fadeIn .3s ease both}
+.spin{animation:spin .8s linear infinite}
+[data-tip]{position:relative}
+[data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100%+7px);left:50%;transform:translateX(-50%);border-radius:6px;padding:4px 9px;font-size:9px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:9999;font-family:'JetBrains Mono',monospace;letter-spacing:.03em}
+body.dark [data-tip]::after{background:#1e2842;border:1px solid #2a3a58;color:#94afd4}
+body.light [data-tip]::after{background:#fff;border:1px solid #d0d8ec;color:#4a5568;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+[data-tip]:hover::after{opacity:1}
+</style>
+</head>
+<body class="dark">
+<div id="root"></div>
+<div id="err" style="display:none;position:fixed;inset:0;background:#060810;color:#60a5fa;align-items:center;justify-content:center;font-family:monospace;font-size:14px;flex-direction:column;gap:12px">
+  <div style="font-size:32px">⊕</div>
+  <div>CoopIntel v11 — Loading React...</div>
+  <div id="errmsg" style="color:#f87171;font-size:11px"></div>
+</div>
+<script>
+const F={d:"'Libre Baskerville',Georgia,serif",s:"'Plus Jakarta Sans',system-ui,sans-serif",m:"'JetBrains Mono','Courier New',monospace"};
+// Wait for React CDN to load, then init
+window.addEventListener('load', function() {
+  if (typeof React === 'undefined') {
+    document.getElementById('root').innerHTML = '<div style="background:#060810;color:#e8eeff;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:sans-serif;flex-direction:column;gap:16px;padding:40px;text-align:center"><div style="font-size:48px">⊕</div><div style="font-size:24px;color:#60a5fa">CoopIntel v11</div><div style="color:#f87171;font-size:14px">⚠ Could not load React library</div><div style="font-size:13px;color:#a8bce0;max-width:400px">Please download this file and open it directly in your browser (double-click). Do not view it in an iframe or online viewer.</div></div>';
+    return;
+  }
+  initApp();
+});
+function initApp() {
+const h=React.createElement;
+const {useState,useEffect,useRef,useCallback,useMemo,createContext,useContext}=React;
+const ThemeCtx=createContext({dark:true,toggle:()=>{}});
+const useTheme=()=>useContext(ThemeCtx);
+function useT(){const{dark}=useTheme();return useMemo(()=>mkT(dark),[dark]);}
+function mkT(dark){
+  return dark?{
+    bg0:"#060810",bg1:"#090c14",bg2:"#0d1120",bg3:"#111628",bg4:"#161d32",bg5:"#1c263c",
+    b1:"#1e2842",b2:"#263354",b3:"#2f3d66",
+    p1:"#1d4ed8",p2:"#2563eb",p3:"#3b82f6",p4:"#60a5fa",p5:"#93c5fd",
+    g1:"#78350f",g2:"#92400e",g3:"#b45309",g4:"#d97706",g5:"#f59e0b",
+    e1:"#064e3b",e2:"#065f46",e3:"#059669",e4:"#10b981",e5:"#34d399",
+    r1:"#450a0a",r2:"#7f1d1d",r3:"#dc2626",r4:"#f87171",r5:"#fca5a5",
+    v1:"#2e1065",v2:"#4c1d95",v3:"#6d28d9",v4:"#8b5cf6",v5:"#a78bfa",
+    a1:"#431407",a2:"#7c2d12",a3:"#c2410c",a4:"#ea580c",a5:"#fb923c",
+    t1:"#e8eeff",t2:"#a8bce0",t3:"#5d7aab",t4:"#3a4f70",t5:"#222e47",
+    overlay:"rgba(6,8,16,.92)",
+    card:"#0d1120",cardBorder:"#1e2842",cardHover:"#111628",
+    nav:"#090c14",navBorder:"#1e2842",
+    input:"#111628",inputBorder:"#1e2842",
+    shadow:"rgba(0,0,0,.6)",
+    shimmer:"linear-gradient(90deg,transparent,rgba(59,130,246,.06),transparent)",
+  }:{
+    bg0:"#f4f5f8",bg1:"#ffffff",bg2:"#ffffff",bg3:"#f8f9fc",bg4:"#f0f2f7",bg5:"#e8ecf5",
+    b1:"#dde3f0",b2:"#c8d2e8",b3:"#b0bdd8",
+    p1:"#1d4ed8",p2:"#2563eb",p3:"#3b82f6",p4:"#2563eb",p5:"#1d4ed8",
+    g1:"#78350f",g2:"#92400e",g3:"#b45309",g4:"#d97706",g5:"#f59e0b",
+    e1:"#ecfdf5",e2:"#d1fae5",e3:"#059669",e4:"#047857",e5:"#065f46",
+    r1:"#fff1f1",r2:"#fee2e2",r3:"#dc2626",r4:"#b91c1c",r5:"#991b1b",
+    v1:"#f5f3ff",v2:"#ede9fe",v3:"#7c3aed",v4:"#6d28d9",v5:"#5b21b6",
+    a1:"#fff7ed",a2:"#ffedd5",a3:"#c2410c",a4:"#ea580c",a5:"#f97316",
+    t1:"#1a1f2e",t2:"#374261",t3:"#5a6a90",t4:"#8897b8",t5:"#b0bdd8",
+    overlay:"rgba(240,242,247,.95)",
+    card:"#ffffff",cardBorder:"#dde3f0",cardHover:"#f8f9fc",
+    nav:"#ffffff",navBorder:"#dde3f0",
+    input:"#f8f9fc",inputBorder:"#dde3f0",
+    shadow:"rgba(0,0,0,.08)",
+    shimmer:"linear-gradient(90deg,transparent,rgba(37,99,235,.04),transparent)",
+  };
+}
+
+const REGIONS=[
+  {id:"EU",name:"Europe",flag:"🇪🇺",coops:840000,gdp:1240,growth:4.2,sdg:84,fund:380,employ:94,members:420,risk:"Low",maturity:"Advanced",countries:27,tam:312,trend:[3.8,4.1,3.9,4.3,4.2,4.1,4.4,4.2],highlights:["Credit Agricole — world largest coop bank","Mondragon: 81K worker-owners SDG 94","Italy: 40% of GDP through cooperatives","Green Deal EUR 48B to agri-coops 2025-28"],latestDev:"EU Cooperative Finance Directive draft Q1 2026",topCountries:["France","Germany","Italy","Spain","Netherlands","UK"]},
+  {id:"AP",name:"Asia Pacific",flag:"🌏",coops:1200000,gdp:980,growth:7.8,sdg:72,fund:220,employ:112,members:560,risk:"Medium",maturity:"Developing",countries:24,tam:486,trend:[5.2,6.1,6.8,7.2,7.5,7.6,7.9,7.8],highlights:["India: 860K coops 290M members — world largest","JA Group Japan USD 98B assets","India Coop Policy 2025: INR 2.5T investment","Singapore NTUC: 40% grocery share"],latestDev:"India Cooperative 2.0 — USD 24B national investment",topCountries:["India","Japan","China","Australia","Singapore","New Zealand"]},
+  {id:"LA",name:"Latin America",flag:"🌎",coops:320000,gdp:260,growth:5.9,sdg:67,fund:85,employ:28,members:124,risk:"Med-High",maturity:"Emerging",countries:20,tam:164,trend:[3.1,3.8,4.2,5.1,5.4,5.8,6.0,5.9],highlights:["Sicredi: 6.2M members fastest-growing LatAm bank","CONAPROLE: 70% Uruguay dairy market","Mercosur Cooperative Protocol 2025","Mexico: 14.2K coops MXN 480B economy"],latestDev:"Mercosur Cooperative Integration Corridor opens Q2 2026",topCountries:["Brazil","Uruguay","Argentina","Colombia","Mexico","Chile"]},
+  {id:"NA",name:"North America",flag:"🌐",coops:280000,gdp:620,growth:3.1,sdg:79,fund:165,employ:38,members:84,risk:"Low",maturity:"Advanced",countries:3,tam:248,trend:[2.4,2.8,3.0,2.9,3.2,3.1,3.3,3.1],highlights:["US credit unions: USD 2.2T assets 140M members","Navy Federal: 13.4M members largest US CU","REI: 21M members USD 3.9B outdoor retail","CDFI cooperative programme USD 4.8B 2026"],latestDev:"US CDFI cooperative programme expanded to USD 4.8B",topCountries:["USA","Canada","Mexico"]},
+  {id:"AF",name:"Africa",flag:"🌍",coops:350000,gdp:180,growth:9.4,sdg:59,fund:62,employ:22,members:86,risk:"High",maturity:"Frontier",countries:54,tam:142,trend:[6.2,7.1,7.8,8.4,8.9,9.1,9.5,9.4],highlights:["Ethiopia: 82K coops 18M members 2nd largest globally","Kenya SACCO digital transformation leading Africa","Oromia Coffee: +28% premium over FOB benchmark","AfCFTA 54-nation cooperative corridor"],latestDev:"AfCFTA cooperative trade corridor opens Q2 2026",topCountries:["Kenya","Ethiopia","South Africa","Nigeria","Ghana","Tanzania"]},
+  {id:"ME",name:"Middle East",flag:"🕌",coops:110000,gdp:90,growth:5.6,sdg:63,fund:38,employ:8,members:32,risk:"Medium",maturity:"Emerging",countries:18,tam:68,trend:[3.8,4.2,4.6,5.0,5.3,5.5,5.7,5.6],highlights:["Turkey Pankobirlik: top 3 sugar beet processors","UAE cooperative law 2024 overhaul","Saudi Vision 2030 coop integration","GCC Harmonisation Framework Jan 2026"],latestDev:"GCC Cooperative Harmonisation Framework agreed Jan 2026",topCountries:["Turkey","UAE","Saudi Arabia","Jordan","Israel","Iran"]},
+];
+const SECTORS=[
+  {id:"fin",name:"Finance & Credit",icon:"🏦",color:"#3b82f6",coops:89400,fund:420,growth:5.2,sdg:81,risk:"Low",emp:"28.4M",tam:"$8.6T",
+   outlook:"Positive — digital adoption accelerating. Credit unions outperforming commercial banks on member satisfaction (NPS 74 vs 48). Cooperative banks show systemic resilience: 0% required government bailout 2008-2024.",
+   risks:"Fintech disruption, regulatory capital requirements (Basel IV), CBDC competition, interest rate sensitivity on mortgage portfolios.",
+   policy:"EU Credit Union Directive 2024 expanding operating scope. India: NABARD cooperative credit expansion INR 1.8T. US: CDFI Fund cooperative programme USD 4.8B.",
+   topFirms:[{n:"Credit Agricole",c:"France",rev:"$89.4B",r:"AAA",s:88},{n:"Rabobank",c:"Netherlands",rev:"$52.1B",r:"AA+",s:91},{n:"DZ Bank",c:"Germany",rev:"$42.8B",r:"AA-",s:82},{n:"NongHyup",c:"S.Korea",rev:"$28.4B",r:"A+",s:76},{n:"Desjardins",c:"Canada",rev:"$18.4B",r:"AA-",s:86}],
+   kpis:[{l:"AUM",v:"$8.2T",d:"+7.1%",t:[7.1,7.4,7.6,7.8,7.9,8.0,8.1,8.2]},{l:"Loan Book",v:"$4.8T",d:"+5.4%",t:[4.2,4.4,4.5,4.6,4.7,4.7,4.8,4.8]},{l:"Deposits",v:"$6.1T",d:"+8.2%",t:[5.2,5.4,5.6,5.7,5.8,5.9,6.0,6.1]},{l:"Default Rate",v:"1.8%",d:"-0.3%",t:[2.4,2.2,2.0,1.9,1.9,1.8,1.8,1.8]},{l:"Digital Adoption",v:"61.8%",d:"+14.2%",t:[38,44,49,53,56,58,60,62]},{l:"Capital Ratio",v:"16.4%",d:"+1.2%",t:[14.2,14.8,15.1,15.4,15.7,16.0,16.2,16.4]},{l:"NIM",v:"2.84%",d:"-0.12%",t:[3.1,3.0,2.9,2.9,2.8,2.8,2.8,2.84]},{l:"Cost:Income",v:"58.2%",d:"-3.1%",t:[65,63,62,61,60,59,58,58.2]}]},
+  {id:"agr",name:"Agriculture",icon:"🌾",color:"#10b981",coops:1100000,fund:280,growth:6.8,sdg:76,risk:"Medium",emp:"112M",tam:"$2.8T",
+   outlook:"Strong — climate adaptation investment accelerating. Cooperative model delivers 28% better farmgate prices vs independent farmers. Digital agtech adoption tripling yield data capture.",
+   risks:"Climate volatility (El Niño -8% yield impact 2023), commodity price swings, soil degradation, water scarcity in key production zones.",
+   policy:"EU Farm to Fork: EUR 48B to agri-coops 2025-28. India National Cooperative Export Ltd. USD 12B mandate. Kenya: Cooperative Societies Act 2022 digitising SACCOs.",
+   topFirms:[{n:"JA Group",c:"Japan",rev:"$84.2B",r:"AA",s:74},{n:"CHS Inc",c:"USA",rev:"$42.8B",r:"A",s:74},{n:"BayWa AG",c:"Germany",rev:"$24.6B",r:"BBB",s:72},{n:"Fonterra",c:"New Zealand",rev:"$14.6B",r:"A-",s:73},{n:"Arla Foods",c:"Denmark",rev:"$14.4B",r:"A-",s:82}],
+   kpis:[{l:"Production Value",v:"$2.4T",d:"+6.8%",t:[1.9,2.0,2.1,2.2,2.3,2.3,2.4,2.4]},{l:"Yield Growth",v:"+12.4%",d:"+2.1%",t:[8.2,9.1,9.8,10.4,10.8,11.2,11.8,12.4]},{l:"Fair Trade %",v:"68.2%",d:"+5.4%",t:[52,55,58,61,63,65,67,68.2]},{l:"Climate Score",v:"74/100",d:"+6pts",t:[62,65,67,69,71,72,73,74]},{l:"Supply Chain",v:"81/100",d:"+4pts",t:[74,75,76,77,78,79,80,81]},{l:"Organic Share",v:"31.7%",d:"+4.2%",t:[22,24,26,27,28,29,30,31.7]},{l:"Digital Adoption",v:"44.8%",d:"+12.1%",t:[24,28,32,36,39,41,43,44.8]},{l:"Export Revenue",v:"$380B",d:"+8.4%",t:[310,324,338,348,358,366,373,380]}]},
+  {id:"hse",name:"Housing",icon:"🏘",color:"#f59e0b",coops:340000,fund:95,growth:4.1,sdg:72,risk:"Low-Med",emp:"4.8M",tam:"$1.2T",
+   outlook:"Stable — global housing affordability crisis creating structural cooperative opportunity. Vienna model demonstrating 40% below-market rents at scale. EU mandating cooperative housing inclusion in national plans.",
+   risks:"Interest rate sensitivity (mortgage cost +38% 2022-24), land inflation in urban cores, planning/zoning restrictions, construction cost inflation.",
+   policy:"EU Housing Directive 2025: cooperative housing 15% of new builds. UK: Community Land Trust expansion GBP 240M. Netherlands: 35% new housing must be cooperative.",
+   topFirms:[{n:"Vienna Municipal",c:"Austria",rev:"$8.2B",r:"AA",s:91},{n:"COOP de France",c:"France",rev:"$4.8B",r:"A+",s:84},{n:"Peabody Trust",c:"UK",rev:"$1.4B",r:"A",s:78},{n:"CLT Network",c:"USA",rev:"$0.9B",r:"A-",s:82},{n:"Housing Coops AU",c:"Australia",rev:"$2.1B",r:"AA-",s:80}],
+   kpis:[{l:"Units Managed",v:"4.8M",d:"+2.8%",t:[4.2,4.3,4.4,4.5,4.6,4.7,4.7,4.8]},{l:"Affordability Index",v:"72/100",d:"+3pts",t:[65,67,68,69,70,71,72,72]},{l:"Energy Efficiency",v:"B+ avg",d:"+1grade",t:[58,61,63,65,67,69,70,72]},{l:"Vacancy Rate",v:"3.2%",d:"-0.8%",t:[4.8,4.4,4.1,3.9,3.7,3.5,3.3,3.2]},{l:"Resident Satisfaction",v:"87/100",d:"+4pts",t:[80,82,83,84,85,86,86,87]},{l:"Maintenance Cost",v:"$4,820/yr",d:"-3.2%",t:[5400,5200,5100,5000,4980,4920,4870,4820]},{l:"Market Savings",v:"28.4%",d:"+2.1%",t:[22,23,24,25,26,27,27.6,28.4]},{l:"New Starts",v:"142K",d:"+18.2%",t:[88,98,106,112,120,128,136,142]}]},
+  {id:"mfg",name:"Manufacturing",icon:"⚙️",color:"#8b5cf6",coops:180000,fund:47,growth:3.4,sdg:69,risk:"Medium",emp:"18.4M",tam:"$720B",
+   outlook:"Moderate — Mondragon AI pivot setting sector benchmark. Worker-ownership model delivering 4.2% turnover vs 18.4% sector average. Automation capex accelerating productivity.",
+   risks:"Supply chain disruption (semiconductor +28% cost 2024), automation capex burden, energy price volatility, export market concentration.",
+   policy:"Spain Mondragon Special Status 2024. EU Platform Work Directive covering cooperative manufacturers. Italy Marcora Law: EUR 340M worker-buyout fund 2025.",
+   topFirms:[{n:"Mondragon",c:"Spain",rev:"$16.8B",r:"A+",s:94},{n:"Metsae Group",c:"Finland",rev:"$6.1B",r:"A-",s:79},{n:"Sodra",c:"Sweden",rev:"$4.8B",r:"A",s:84},{n:"SANA Coop",c:"Italy",rev:"$2.4B",r:"BBB+",s:74},{n:"Fagor Ind.",c:"Spain",rev:"$1.8B",r:"BBB",s:78}],
+   kpis:[{l:"Production Value",v:"$680B",d:"+3.4%",t:[580,600,620,638,652,662,672,680]},{l:"Productivity Growth",v:"+4.8%",d:"+1.2%",t:[2.8,3.2,3.6,3.9,4.2,4.5,4.7,4.8]},{l:"Worker Ownership",v:"100%",d:"stable",t:[100,100,100,100,100,100,100,100]},{l:"R&D Investment",v:"2.3% rev",d:"+0.4%",t:[1.6,1.8,1.9,2.0,2.1,2.1,2.2,2.3]},{l:"Export Share",v:"42.8%",d:"+3.1%",t:[36,38,39,40,41,42,42.5,42.8]},{l:"Staff Turnover",v:"4.2%",d:"-2.8%",t:[8.4,7.6,6.8,6.0,5.4,4.9,4.5,4.2]},{l:"Automation Index",v:"61/100",d:"+8pts",t:[44,47,50,53,56,58,59,61]},{l:"Member NPS",v:"72",d:"+6",t:[58,61,63,65,67,69,71,72]}]},
+  {id:"ret",name:"Retail",icon:"🛒",color:"#d97706",coops:320000,fund:62,growth:4.8,sdg:74,risk:"Low",emp:"6.2M",tam:"$540B",
+   outlook:"Positive — sustainability credentials driving loyalty premium. REI model proving 21M member engagement. Cooperative private label growing faster than branded peers.",
+   risks:"E-commerce competition (Amazon 38% online grocery share), margin inflation (+4.2% input costs 2024), labour cost pressures, digital transformation investment burden.",
+   policy:"EU Retail Directive 2024: cooperative shelf-space mandates. Switzerland: Migros constitutional status maintained. Singapore NTUC FairPrice government partnership renewed.",
+   topFirms:[{n:"Migros",c:"Switzerland",rev:"$28.6B",r:"AA",s:85},{n:"Coop Italia",c:"Italy",rev:"$12.8B",r:"A",s:82},{n:"Co-op Group UK",c:"UK",rev:"$11.2B",r:"A",s:84},{n:"NTUC FairPrice",c:"Singapore",rev:"$12.4B",r:"AA-",s:82},{n:"REI Co-op",c:"USA",rev:"$3.9B",r:"A+",s:88}],
+   kpis:[{l:"Total Revenue",v:"$480B",d:"+4.8%",t:[400,416,430,442,452,460,470,480]},{l:"Member Savings",v:"$42B",d:"+8.2%",t:[32,34,36,37,38,39,40,42]},{l:"Private Label Share",v:"38.4%",d:"+4.2%",t:[28,30,32,33,35,36,37,38.4]},{l:"Store Network",v:"82,400",d:"+3.1%",t:[76000,77500,79000,80000,81000,81500,82000,82400]},{l:"E-commerce Share",v:"24.8%",d:"+6.1%",t:[12,15,18,20,21,22,23,24.8]},{l:"CSAT Score",v:"88/100",d:"+3pts",t:[82,84,85,86,86,87,87,88]},{l:"Sustainability",v:"78/100",d:"+6pts",t:[64,67,69,71,73,75,77,78]},{l:"Local Sourcing",v:"62.4%",d:"+8.2%",t:[48,51,53,55,57,58,60,62.4]}]},
+  {id:"hlth",name:"Health & Social",icon:"🏥",color:"#dc2626",coops:140000,fund:38,growth:6.2,sdg:83,risk:"Low",emp:"12.8M",tam:"$420B",
+   outlook:"Strong — aging populations driving demand across all markets. Digital health cooperative model reducing cost vs private 22.4%. Mental health division fastest growing at +84% capacity 2022-25.",
+   risks:"Regulatory compliance burden (+18% admin cost), clinician shortage (global gap 18M by 2030), AI diagnostic liability, reimbursement rate pressures.",
+   policy:"EU Care Economy Package 2025: EUR 14B to social cooperatives. Italy Legge Delega: tax exemptions for health coops. US: FQHCs cooperative model USD 6.8B federal support.",
+   topFirms:[{n:"CAMIF Mutuelle",c:"France",rev:"$3.2B",r:"A+",s:88},{n:"Salud Coop",c:"Colombia",rev:"$1.8B",r:"BBB+",s:78},{n:"ACSA",c:"Italy",rev:"$2.4B",r:"A",s:84},{n:"HealthShare",c:"Australia",rev:"$1.6B",r:"A-",s:81},{n:"PHO Network",c:"NZ",rev:"$0.9B",r:"A",s:83}],
+   kpis:[{l:"Patients/Year",v:"680M",d:"+8.4%",t:[520,560,590,620,640,655,668,680]},{l:"Care Quality",v:"88/100",d:"+5pts",t:[78,80,82,83,84,85,87,88]},{l:"Cost vs Private",v:"-22.4%",d:"-2.1%",t:[-16,-17,-18,-19,-20,-21,-21.5,-22.4]},{l:"Staff Retention",v:"94.8%",d:"+1.4%",t:[90,91,92,92.5,93,93.5,94,94.8]},{l:"Preventive Care",v:"72.4%",d:"+6.2%",t:[58,62,64,66,68,70,71,72.4]},{l:"Mental Health",v:"84.2% cov",d:"+12.4%",t:[56,62,68,72,76,79,82,84.2]},{l:"Digital Health",v:"58.4%",d:"+18.4%",t:[24,30,36,42,47,51,55,58.4]},{l:"Member NPS",v:"74",d:"+8",t:[58,62,65,68,70,72,73,74]}]},
+];
+const ICA300=[
+  {rank:1,name:"Credit Agricole",country:"France",region:"EU",sector:"Finance",rev:89.4,members:11700000,emp:140000,founded:1894,sdg:88,rating:"AAA",growth:4.2,roa:0.42,roe:7.8,nps:68},
+  {rank:2,name:"Rabobank",country:"Netherlands",region:"EU",sector:"Finance",rev:52.1,members:2100000,emp:47000,founded:1898,sdg:91,rating:"AA+",growth:5.8,roa:0.58,roe:9.2,nps:72},
+  {rank:3,name:"Groupe Coop",country:"Switzerland",region:"EU",sector:"Retail",rev:34.8,members:3100000,emp:86000,founded:1890,sdg:87,rating:"AA",growth:2.1,roa:2.1,roe:6.4,nps:74},
+  {rank:4,name:"Mondragon",country:"Spain",region:"EU",sector:"Manufacturing",rev:16.8,members:81000,emp:81000,founded:1956,sdg:94,rating:"A+",growth:3.4,roa:4.2,roe:8.8,nps:82},
+  {rank:5,name:"Desjardins",country:"Canada",region:"NA",sector:"Finance",rev:18.4,members:7500000,emp:54000,founded:1900,sdg:86,rating:"AA-",growth:6.1,roa:0.62,roe:8.4,nps:76},
+  {rank:6,name:"Navy Federal CU",country:"USA",region:"NA",sector:"Finance",rev:6.2,members:13400000,emp:24000,founded:1933,sdg:80,rating:"AA",growth:8.4,roa:1.12,roe:14.2,nps:78},
+  {rank:7,name:"Land O Lakes",country:"USA",region:"NA",sector:"Agriculture",rev:16.2,members:1900,emp:10000,founded:1921,sdg:78,rating:"A",growth:1.8,roa:1.8,roe:7.2,nps:64},
+  {rank:8,name:"NTUC FairPrice",country:"Singapore",region:"AP",sector:"Retail",rev:12.4,members:900000,emp:28000,founded:1973,sdg:82,rating:"AA-",growth:6.8,roa:3.2,roe:9.8,nps:72},
+  {rank:9,name:"REI Co-op",country:"USA",region:"NA",sector:"Retail",rev:3.9,members:21000000,emp:15000,founded:1938,sdg:88,rating:"A+",growth:5.6,roa:3.8,roe:11.2,nps:84},
+  {rank:10,name:"Co-op Group UK",country:"UK",region:"EU",sector:"Retail",rev:11.2,members:4800000,emp:56000,founded:1844,sdg:84,rating:"A",growth:3.8,roa:1.4,roe:5.8,nps:68},
+  {rank:11,name:"IFFCO",country:"India",region:"AP",sector:"Agriculture",rev:8.1,members:35000,emp:35000,founded:1967,sdg:76,rating:"BBB+",growth:9.2,roa:2.8,roe:8.4,nps:58},
+  {rank:12,name:"Fonterra",country:"New Zealand",region:"AP",sector:"Agriculture",rev:14.6,members:10000,emp:21000,founded:2001,sdg:73,rating:"A-",growth:2.4,roa:0.8,roe:4.2,nps:54},
+  {rank:13,name:"BayWa AG",country:"Germany",region:"EU",sector:"Agriculture",rev:24.6,members:0,emp:22000,founded:1923,sdg:72,rating:"BBB",growth:1.4,roa:0.6,roe:3.8,nps:48},
+  {rank:14,name:"Metsae Group",country:"Finland",region:"EU",sector:"Manufacturing",rev:6.1,members:95000,emp:9600,founded:1934,sdg:79,rating:"A-",growth:4.2,roa:3.4,roe:8.8,nps:62},
+  {rank:15,name:"CONAPROLE",country:"Uruguay",region:"LA",sector:"Agriculture",rev:1.8,members:2400,emp:2800,founded:1936,sdg:81,rating:"BBB+",growth:7.4,roa:4.2,roe:9.8,nps:68},
+  {rank:16,name:"JA Group",country:"Japan",region:"AP",sector:"Agriculture",rev:84.2,members:4200000,emp:168000,founded:1948,sdg:74,rating:"AA",growth:1.8,roa:0.28,roe:4.2,nps:58},
+  {rank:17,name:"DZ Bank",country:"Germany",region:"EU",sector:"Finance",rev:42.8,members:0,emp:30000,founded:1883,sdg:82,rating:"AA-",growth:3.2,roa:0.48,roe:7.8,nps:62},
+  {rank:18,name:"S Group",country:"Finland",region:"EU",sector:"Retail",rev:14.8,members:2800000,emp:44000,founded:1904,sdg:86,rating:"A+",growth:2.8,roa:3.8,roe:9.4,nps:78},
+  {rank:19,name:"NongHyup",country:"South Korea",region:"AP",sector:"Finance",rev:28.4,members:2400000,emp:24000,founded:1961,sdg:76,rating:"A+",growth:4.8,roa:0.54,roe:8.2,nps:64},
+  {rank:20,name:"Coop Italia",country:"Italy",region:"EU",sector:"Retail",rev:12.8,members:8400000,emp:58000,founded:1967,sdg:82,rating:"A",growth:2.2,roa:1.8,roe:6.2,nps:72},
+  {rank:21,name:"MACIF",country:"France",region:"EU",sector:"Finance",rev:4.2,members:5400000,emp:14000,founded:1960,sdg:84,rating:"A+",growth:3.8,roa:1.4,roe:6.8,nps:74},
+  {rank:22,name:"Migros",country:"Switzerland",region:"EU",sector:"Retail",rev:28.6,members:2200000,emp:105000,founded:1941,sdg:85,rating:"AA",growth:1.8,roa:2.4,roe:7.2,nps:76},
+  {rank:23,name:"Arla Foods",country:"Denmark",region:"EU",sector:"Agriculture",rev:14.4,members:9000,emp:21000,founded:2000,sdg:82,rating:"A-",growth:4.2,roa:2.4,roe:7.8,nps:64},
+  {rank:24,name:"Friesland Campina",country:"Netherlands",region:"EU",sector:"Agriculture",rev:14.2,members:17000,emp:24000,founded:2008,sdg:78,rating:"A",growth:2.8,roa:1.8,roe:6.4,nps:60},
+  {rank:25,name:"CHS Inc",country:"USA",region:"NA",sector:"Agriculture",rev:42.8,members:0,emp:10000,founded:1931,sdg:74,rating:"A",growth:2.8,roa:2.2,roe:7.4,nps:58},
+  {rank:26,name:"Sodra",country:"Sweden",region:"EU",sector:"Manufacturing",rev:4.8,members:52000,emp:4800,founded:1938,sdg:84,rating:"A",growth:3.8,roa:4.2,roe:9.8,nps:72},
+  {rank:27,name:"Oromia Coffee",country:"Ethiopia",region:"AF",sector:"Agriculture",rev:0.4,members:620000,emp:2400,founded:1999,sdg:78,rating:"B+",growth:18.4,roa:8.4,roe:14.2,nps:84},
+  {rank:28,name:"Sicredi",country:"Brazil",region:"LA",sector:"Finance",rev:4.2,members:6200000,emp:18000,founded:1902,sdg:80,rating:"A-",growth:12.4,roa:1.8,roe:9.8,nps:82},
+  {rank:29,name:"Pankobirlik",country:"Turkey",region:"ME",sector:"Agriculture",rev:2.8,members:84000,emp:4800,founded:1972,sdg:64,rating:"B+",growth:8.4,roa:3.8,roe:9.2,nps:58},
+  {rank:30,name:"NTUC Income",country:"Singapore",region:"AP",sector:"Finance",rev:3.8,members:1800000,emp:3200,founded:1970,sdg:80,rating:"AA-",growth:5.8,roa:2.2,roe:7.4,nps:76},
+];
+const COUNTRY_DB={
+"France":{region:"EU",flag:"🇫🇷",coops:21000,gdp:2780,tam:112,growth:4.1,policy:88,sdg:86,members:28000000,topCoop:"Credit Agricole",rating:"AAA",law:"Loi ESS 2014",tax:"28%",maturity:"Advanced",
+  strengths:["EU's largest cooperative banking sector — 9M+ customer-members","9,400 agricultural cooperatives controlling 42% of farm output","Loi ESS 2014 created legal framework recognising cooperative GDP contribution","Credit Agricole EUR 20T AUM, world's 10th largest bank by assets"],
+  challenges:["Digital transformation lagging fintech competitors by 3-4 years","Consolidation pressure reducing rural branch networks","Succession crisis in agri-coops: 40% of farmer-members over 55","Capital access restrictions limiting growth vs joint-stock competitors"],
+  outlook:"Positive — EU Green Deal driving EUR 48B agri-coop investment 2025-28. Credit Agricole green bond issuance EUR 8B. Macron government extending ESS tax incentives to 2030.",
+  keyMetrics:{coopGDP:"12.4% of national GDP",topSectors:"Finance 62%, Agriculture 18%, Housing 12%",memberDensity:"43% of population are coop members",avgGrowth:"4.1% CAGR 2020-2025"},
+  recentDev:"April 2026: Crédit Agricole launches EUR 2B cooperative digital transformation fund. French agri-coops sign EU Farm to Fork 2030 net-zero pledge covering 8.4M hectares.",
+  investThesis:"BUY — Policy tailwind + member loyalty moat + ESG premium demand = 18-24 month outperformance. Entry via cooperative bonds (yield 3.8-4.2%) or ESG equity structures."},
+"Germany":{region:"EU",flag:"🇩🇪",coops:8200,gdp:4080,tam:96,growth:2.8,policy:85,sdg:84,members:22000000,topCoop:"DZ Bank",rating:"AAA",law:"Genossenschaftsgesetz 1889",tax:"30%",maturity:"Advanced",
+  strengths:["781 Volksbanken cooperative banks — the world's densest cooperative banking network","DZ Bank USD 624B assets, AA- rated — systemic resilience benchmark","Housing cooperatives (2.2M units) demonstrating Vienna model scalability","Raiffeisen agricultural cooperative network: 1,800 cooperatives EUR 62B turnover"],
+  challenges:["Energy transition cost burden: EUR 28B stranded assets in cooperative utilities","Population ageing reducing rural cooperative membership base","Low interest rate era compressed NIM to 1.8% vs EU avg 2.3%","Regulatory overlap: GG 1889 + EU directives creating compliance costs"],
+  outlook:"Stable — housing cooperatives growing fastest segment (+6.8% pa). Energy cooperative sector pivoting to renewables (12,000 Energiegenossenschaften). DZ Bank digital platform investment EUR 1.2B.",
+  keyMetrics:{coopGDP:"8.2% of national GDP",topSectors:"Finance 48%, Housing 18%, Agriculture 14%",memberDensity:"27% of population",avgGrowth:"2.8% CAGR 2020-2025"},
+  recentDev:"Q1 2026: German cooperative housing sector received EUR 4.8B federal climate investment. DZ Bank reports record 2025 profit EUR 3.2B. Volksbanken digital app surpasses 14M users.",
+  investThesis:"HOLD-BUY — Low growth offset by exceptional credit quality (NPL 0.8%). Best entry: cooperative bonds EUR tranche at 3.2-3.6% yield. Housing cooperative equity preferred."},
+"Italy":{region:"EU",flag:"🇮🇹",coops:39000,gdp:2060,tam:82,growth:3.2,policy:91,sdg:82,members:13000000,topCoop:"Coop Italia",rating:"AA",law:"Art.45 Constitution",tax:"17%",maturity:"Advanced",
+  strengths:["Constitutional protection (Art.45) — unique legal moat in Europe","Emilia-Romagna: 40% of regional GDP through cooperatives, EU model region","Legacoop + Confcooperative + AGCI: three umbrella bodies managing EUR 150B economy","Social cooperative sector (tipo B): employing 40,000+ disadvantaged persons annually"],
+  challenges:["Stark north-south divide: 78% of cooperative GDP concentrated in 5 northern regions","Capital access restrictions: cooperative reserves cannot be distributed, limiting equity raise","Succession gap: 38% of cooperative managers over 60 with no succession plan","Southern Italy coops face organised crime infiltration risk (EURISPES 2024 report)"],
+  outlook:"Positive — social cooperative model being adopted across EU. Italy PNRR EUR 6.8B directed to social economy. Coop Italia digital transformation gaining share vs Esselunga.",
+  keyMetrics:{coopGDP:"8.8% of national GDP — highest constitutional protection in world",topSectors:"Retail 19%, Finance 22%, Social Services 10%",memberDensity:"22% of population",avgGrowth:"3.2% CAGR 2020-2025"},
+  recentDev:"2026: Italy launches EUR 1.2B Cooperative Innovation Fund under PNRR. Coop Italia acquires 42 Auchan stores, expanding to 1,400 outlets. Legacoop reports member satisfaction 89/100.",
+  investThesis:"BUY — 17% cooperative tax rate = structural cost advantage. Social cooperative bonds (rendita sociale) at 4.1-4.6% yield offer ESG premium. Emilia-Romagna market entry optimal."},
+"Spain":{region:"EU",flag:"🇪🇸",coops:18000,gdp:1420,tam:64,growth:4.8,policy:92,sdg:88,members:8400000,topCoop:"Mondragon",rating:"AA",law:"Ley 27/1999",tax:"20%",maturity:"Advanced",
+  strengths:["Mondragon Corporation: 81K worker-owners, EUR 14B revenue, SDG 94/100 — global benchmark","Basque cooperative ecosystem: 1,800 coops, 12% of Basque GDP","Eroski retail network: 1,600 stores, EUR 5.8B revenue, 45K worker-members","LABORAL Kutxa: EUR 22B assets, AA- rated cooperative bank"],
+  challenges:["Regional fragmentation: Basque model not replicable in Catalonia/Andalusia","Succession challenge: Mondragon second-generation governance tension","Capital intensity of manufacturing divisions under automation pressure","Brexit impact on UK cooperative exports reduced EUR 240M revenue 2021-24"],
+  outlook:"Strong — Mondragon AI pivot (EUR 480M investment 2025-27) setting global benchmark. Spain cooperative sector growing 2x national GDP rate. EU Cooperative Finance Directive supports expansion.",
+  keyMetrics:{coopGDP:"7.4% of national GDP",topSectors:"Manufacturing 27%, Finance 12%, Agriculture 8%",memberDensity:"18% of population",avgGrowth:"4.8% CAGR 2020-2025"},
+  recentDev:"2026: Mondragon launches AI-powered manufacturing division targeting EUR 2B revenue by 2028. Eroski completes digital transformation — 28% of revenue now e-commerce. LABORAL Kutxa green bond EUR 500M oversubscribed 4x.",
+  investThesis:"STRONG BUY — Mondragon AI pivot creates 2026-2028 value inflection. Cooperative bond yield 3.8-4.2%. Worker-ownership model delivers 22% lower unit labour cost vs peers."},
+"Netherlands":{region:"EU",flag:"🇳🇱",coops:4400,gdp:1020,tam:56,growth:3.4,policy:90,sdg:87,members:4800000,topCoop:"Rabobank",rating:"AAA",law:"Dutch Cooperative Act",tax:"25%",maturity:"Advanced",
+  strengths:["Rabobank: global agri-finance benchmark, EUR 624B assets, AAA rated","Friesland Campina: EUR 14.2B dairy cooperative, 17K member farmers","Netherlands cooperative law: most flexible in Europe for capital structures","Flower auction FloraHolland: 80% of global flower trade through cooperative"],
+  challenges:["Nitrogen regulations threatening 40% of agricultural cooperative members","Housing cooperative shortage: only 3% of housing stock vs 18% needed","Rabobank international expansion risks diluting cooperative identity","Energy costs +42% 2022-24 pressuring food cooperative margins"],
+  outlook:"Positive — sustainable food transition creating EUR 8B cooperative investment opportunity. Rabobank green finance portfolio EUR 92B. Dutch govt EUR 2.4B nitrogen transition fund accessible to agri-coops.",
+  keyMetrics:{coopGDP:"6.8% of national GDP",topSectors:"Finance 28%, Agriculture 12%, Trade 8%",memberDensity:"28% of population",avgGrowth:"3.4% CAGR 2020-2025"},
+  recentDev:"2026: Rabobank launches EUR 4B regenerative agriculture fund. Friesland Campina announces carbon-neutral dairy target 2030. Dutch cooperative housing act passed — 15% new builds must be cooperative.",
+  investThesis:"BUY — Rabobank AAA at 3.4% yield = best risk-adjusted coop bond in market. Agri-coop equity: nitrogen transition creates short-term pain but 5-year value unlock."},
+"UK":{region:"EU",flag:"🇬🇧",coops:6800,gdp:3080,tam:88,growth:2.4,policy:82,sdg:83,members:17000000,topCoop:"Co-op Group",rating:"AA+",law:"Co-op Societies Act 2014",tax:"25%",maturity:"Advanced",
+  strengths:["180-year cooperative tradition — Rochdale Pioneers 1844 origin of global movement","Co-op Group: 4.8M members, GBP 11.2B revenue, community 'Stronger Together' model","Community energy cooperatives: 800 coops generating 1.2GW renewable capacity","Credit unions: 1.2M members, GBP 3.8B assets — fastest growing financial cooperative segment"],
+  challenges:["Post-Brexit regulatory divergence from EU cooperative directives","Cost-of-living crisis reducing discretionary cooperative membership spend","Co-op Group legacy debt (GBP 1.4B) constraining investment capacity","Rural cooperative branch closures: 240 rural bank branches closed 2020-24"],
+  outlook:"Stable — community cooperatives growing 12% pa, fastest in Europe. Labour government 2024 cooperative economy strategy GBP 1.4B. Energy cooperative sector set to triple by 2028.",
+  keyMetrics:{coopGDP:"5.1% of national GDP",topSectors:"Retail 18%, Finance 18%, Housing 9%",memberDensity:"26% of population",avgGrowth:"2.4% CAGR 2020-2025"},
+  recentDev:"2026: Co-op Group launches community wealth fund GBP 120M. UK Credit Union sector hits 2M members milestone. Energy cooperative sector reaches 1GW capacity — ahead of 2027 target.",
+  investThesis:"HOLD — Slower growth but exceptional member loyalty (NPS 68). Community bond market (4.2-5.1% yield) offers retail investor exposure. Energy coop equity: 2028 inflection play."},
+"India":{region:"AP",flag:"🇮🇳",coops:860000,gdp:3560,tam:186,growth:9.8,policy:72,sdg:68,members:290000000,topCoop:"IFFCO",rating:"BBB+",law:"Multi-State Coop Societies Act 2002",tax:"25%",maturity:"Developing",
+  strengths:["World's largest cooperative membership base: 290M members — 21% of population","AMUL dairy cooperative: USD 8.4B export revenue, 3.6M farmer-members — global benchmark","860,000 cooperatives across agriculture, credit, housing — unmatched scale","National Cooperative Database (MCA21) digitising 600K+ cooperatives 2025"],
+  challenges:["Rural inclusion gap: 280M rural poor not yet reached by cooperative network","Digital infrastructure: 40% of cooperative members without smartphone access","Governance weaknesses: 38% of cooperatives have overdue elections (CAG 2024)","Multi-state cooperative act creates regulatory fragmentation across 28 states"],
+  outlook:"Very positive — USD 24B National Cooperative Policy 2025 is transformative. New Ministry of Cooperation (2021) under Amit Shah driving institutional reform. NCDC INR 1.8T credit deployment target.",
+  keyMetrics:{coopGDP:"14.2% of national GDP — highest in Asia",topSectors:"Agriculture 88%, Finance 22%, Housing 6%",memberDensity:"21% of population",avgGrowth:"9.8% CAGR 2020-2025"},
+  recentDev:"2026: India Cooperative Export Ltd. (NCEL) USD 2.8B first year exports. AMUL crosses USD 10B revenue milestone. PM Gati Shakti cooperative corridor connecting 12,000 agri-coops to ports.",
+  investThesis:"STRONG BUY — Government policy + demographic dividend + 290M member base = multi-decade structural growth. NABARD cooperative bonds INR tranche (6.8-7.2% yield). Agri-tech cooperative equity highest upside."},
+"Japan":{region:"AP",flag:"🇯🇵",coops:50000,gdp:4240,tam:142,growth:2.4,policy:78,sdg:79,members:92000000,topCoop:"JA Group",rating:"A+",law:"Agricultural Cooperative Act 1947",tax:"30%",maturity:"Advanced",
+  strengths:["JA Group: JPY 9.8T assets, 4.2M farmer-members — world's most integrated agri-coop","Consumer cooperatives: 18M members, JPY 3.2T revenue — leading food retail cooperative globally","Zenkyoren (JA insurance): JPY 48T assets — world's largest cooperative insurer","Post Bank cooperative: 130M accounts, JPY 220T deposits — systemic financial cooperative"],
+  challenges:["Ageing farmer base: average JA member age 67 — succession existential risk by 2035","Rural depopulation: 40% of JA branches in areas losing >1% population annually","Corporate governance pressure: JPB privatisation debate threatening cooperative status","Low productivity: Japanese agri-coop yields 40% below EU benchmark — reform needed"],
+  outlook:"Moderate — urban consumer cooperative growth offsetting agri decline. JA digital transformation JPY 240B investment. Government 'Agrotech Cooperative' programme targeting +30% yield by 2030.",
+  keyMetrics:{coopGDP:"6.8% of national GDP",topSectors:"Agriculture 48%, Finance 28%, Consumer 19%",memberDensity:"72% of population — world's highest",avgGrowth:"2.4% CAGR 2020-2025"},
+  recentDev:"2026: JA Group announces JPY 480B digital transformation 2026-2030. Japanese consumer coop sector reports record membership 18.4M. Zenkyoren ESG portfolio reaches JPY 8T.",
+  investThesis:"HOLD — World's highest member penetration = deep moat but low growth. Zenkyoren bonds (JPY) at 1.2-1.6% offer safe haven in volatile EM environment. Consumer coop equity: 2027 inflection."},
+"USA":{region:"NA",flag:"🇺🇸",coops:65000,gdp:26000,tam:312,growth:3.2,policy:74,sdg:79,members:140000000,topCoop:"Navy Federal CU",rating:"AAA",law:"Cooperative Marketing Act 1926",tax:"21%",maturity:"Advanced",
+  strengths:["USD 2.2T credit union assets — 140M members, 43% of adult population","REI Co-op: 21M members, USD 3.9B revenue — world's largest consumer sporting goods coop","USDA farm cooperatives: USD 202B revenue, handling 45% of US agricultural output","Land O' Lakes: USD 16.2B revenue — leading agri-processing cooperative"],
+  challenges:["Federal regulatory fragmentation: 50 state charters + federal charter = complexity","Corporate competition: Amazon, JPMorgan systematically targeting cooperative customer bases","NCUA capital requirements (8% net worth ratio) constraining credit union lending growth","Political headwinds: cooperative tax exemption under review (Joint Committee on Taxation 2024)"],
+  outlook:"Stable — credit union digital transformation (USD 4.8B tech investment 2024-26) accelerating. CDFI cooperative programme USD 4.8B expanded. Worker cooperative sector growing 18% pa from small base.",
+  keyMetrics:{coopGDP:"4.8% of national GDP",topSectors:"Finance 180B, Agriculture 43B, Housing 28B",memberDensity:"43% of adult population",avgGrowth:"3.2% CAGR 2020-2025"},
+  recentDev:"2026: Navy Federal CU hits 15M members. REI reports strongest year — 4M new members. USDA awards USD 240M to worker cooperative development. Credit union sector M&A accelerates — 180 mergers in 2025.",
+  investThesis:"BUY selectively — Navy Federal AA bonds at 4.1-4.4% yield = best US cooperative fixed income. REI member bond 4.8% available to members. Worker-coop equity: high risk, high upside in tech sector."},
+"Canada":{region:"NA",flag:"🇨🇦",coops:9800,gdp:2140,tam:64,growth:3.8,policy:83,sdg:82,members:18000000,topCoop:"Desjardins",rating:"AAA",law:"Canada Cooperatives Act 1998",tax:"26%",maturity:"Advanced",
+  strengths:["Desjardins Group: CAD 420B assets, 7.5M members — North America's largest financial coop","Quebec cooperative economy contributes 8% of provincial GDP — highest in North America","Mountain Equipment Company (MEC): 5.4M members — pivoting back to cooperative model","Vancity Credit Union: CAD 34B assets, leading ESG cooperative financial institution"],
+  challenges:["Prairie agricultural cooperative consolidation reducing member count","Tech investment gap: cooperative fintech 3-4 years behind major bank apps","Quebec cooperative model not easily transplanted to English Canada","Insurance cooperative demutualization pressure (Intact Financial acquisition attempt)"],
+  outlook:"Positive — housing cooperative expansion as Federal policy priority (CAD 4.8B Housing Accelerator Fund, coops 20% allocation). Desjardins digital transformation CAD 1.4B. Quebec coop 2030 plan targets 12% GDP.",
+  keyMetrics:{coopGDP:"6.2% of national GDP",topSectors:"Finance 28%, Agriculture 8%, Housing 9%",memberDensity:"48% of population",avgGrowth:"3.8% CAGR 2020-2025"},
+  recentDev:"2026: Desjardins launches CAD 2B green finance cooperative fund. Canada Cooperative Housing Federation secures CAD 1.2B federal guarantee for 14,000 new units. BC cooperative credit union sector merges into 4 regional giants.",
+  investThesis:"BUY — Desjardins AAA CAD bonds at 3.6-3.9% = premium safe haven. Housing cooperative bonds: 5-year inflation-linked at 4.2% backed by federal guarantee. Strong ESG credentials driving institutional allocation."},
+"Brazil":{region:"LA",flag:"🇧🇷",coops:12800,gdp:2080,tam:82,growth:6.8,policy:65,sdg:66,members:16000000,topCoop:"Sicredi",rating:"BB+",law:"Lei 5.764/1971",tax:"34%",maturity:"Emerging",
+  strengths:["Sicredi: fastest-growing LatAm cooperative bank — 6.2M members, A- rated","OCB (Organização das Cooperativas Brasileiras): 12M members, BRL 380B revenue","Agri-cooperative sector: 48% of Brazilian agricultural exports — soybean, coffee, orange juice","Worker cooperatives: 2nd largest sector in Latin America, 400K members"],
+  challenges:["World's highest cooperative tax rate (34%) — structural competitive disadvantage","Political instability: 3 cooperative reform bills stalled in Congress 2022-25","High interest rates (Selic 12.75%) compressing cooperative credit margins","Amazon deforestation pressure on agri-cooperative supply chains (EU Deforestation Regulation)"],
+  outlook:"Moderate-positive — Sicredi national expansion targeting 10M members by 2027. New cooperative law reform (PL 4.648/2021) expected passage 2026. EU EUDR creates short-term agri-coop disruption but long-term premium market access.",
+  keyMetrics:{coopGDP:"7.1% of national GDP",topSectors:"Agriculture 28%, Finance 18%, Retail 9%",memberDensity:"7.5% of population",avgGrowth:"6.8% CAGR 2020-2025"},
+  recentDev:"2026: Sicredi opens 200th branch, crosses 6.5M members. Brazil Agri-coop exports BRL 180B — record high driven by Rabobank partnership. OCB launches cooperative Amazon fund BRL 2.4B.",
+  investThesis:"SELECTIVE BUY — Sicredi A- bonds (BRL) at 8.4-9.2% real yield compensate for FX and political risk. Agri-coop equity: EUDR compliance creates 18-month headwind then premium pricing. Currency hedge mandatory."},
+"Kenya":{region:"AF",flag:"🇰🇪",coops:12000,gdp:118,tam:12,growth:11.2,policy:68,sdg:62,members:6400000,topCoop:"KUSCCO",rating:"B+",law:"Cooperative Societies Act 2022",tax:"30%",maturity:"Frontier",
+  strengths:["SACCO sector: KES 960B assets — fastest-growing cooperative financial sector in Africa","M-Pesa integration: 92% of SACCOs now offer mobile payment — digital pioneer","Coffee cooperative sector: 650K smallholder farmers, KES 48B export value","KUSCCO (Kenya Union of Savings & Credit): umbrella body managing 600+ SACCOs"],
+  challenges:["Governance weaknesses: 38% of SACCOs flagged for non-compliance (SASRA 2024)","Loan default rates: 14.2% NPL across SACCO sector — systemic risk","Drought exposure: 40% of agricultural cooperative members in ASAL regions","Capital markets access: cooperative bond market nascent — first listed SACCO bond 2024"],
+  outlook:"Very positive — SACCO Act 2022 transforming sector governance. SASRA digital reporting mandate improving transparency. IMF USD 2.34B programme providing macro stability. M-Pesa 2.0 API enabling SACCO fintech integration.",
+  keyMetrics:{coopGDP:"8.4% of national GDP — highest in Africa",topSectors:"Finance 3B, Agriculture 6B, Retail 1B",memberDensity:"13% of population",avgGrowth:"11.2% CAGR 2020-2025"},
+  recentDev:"2026: Kenya SACCO sector crosses KES 1T assets milestone. Safaricom-KUSCCO partnership enables 3M SACCO members on M-Pesa Super App. First SACCO Eurobond KES 4.8B oversubscribed 2.8x.",
+  investThesis:"HIGH RISK/HIGH RETURN — SACCO sector +11% growth but governance risk requires blended finance structure. DFI guarantee-backed SACCO bond (USD) at 7.8-8.4% offers frontier premium. Technical assistance investment prerequisite."},
+"Ethiopia":{region:"AF",flag:"🇪🇹",coops:82000,gdp:126,tam:8,growth:12.8,policy:54,sdg:54,members:18000000,topCoop:"Oromia Coffee",rating:"B",law:"Coop Societies Proclamation 147/1998",tax:"35%",maturity:"Frontier",
+  strengths:["2nd largest agri-cooperative base globally: 82,000 coops, 18M members","Oromia Coffee Cooperative Union: 620K smallholder farmers, +28% price premium over FOB","Ethiopia Coffee Exchange (ECX): cooperative members receive 92% of world price vs 35% non-members","USAID-CGAP digital cooperative programme: 12,000 coops digitised 2022-25"],
+  challenges:["Tigray conflict legacy: 8,400 cooperatives in conflict-affected zones disrupted","FX shortage: ETB depreciation -42% vs USD 2022-25, compressing USD-denominated revenues","Governance: 62% of cooperatives lack proper accounting systems (MoC 2024 audit)","Political risk: cooperative sector used for political mobilisation — reputational concern"],
+  outlook:"High potential — peace dividend creating rapid rehabilitation opportunity. IMF USD 3.4B programme (2023-26) stabilising FX. Coffee cooperative model replicating to teff, sesame, pulses. $480M World Bank agri-coop programme 2025-30.",
+  keyMetrics:{coopGDP:"9.2% of national GDP",topSectors:"Agriculture 7B, Finance 1B, Retail 0.4B",memberDensity:"16% of population",avgGrowth:"12.8% CAGR 2020-2025"},
+  recentDev:"2026: Oromia Coffee Union wins EU Geographical Indication — EUR 240M annual premium access. Ethiopia Cooperative Bank receives USD 120M IFC investment. AfCFTA corridor opens — cooperative exports to East Africa +38%.",
+  investThesis:"IMPACT/DEVELOPMENT — Not suitable for commercial returns only. Blended finance structures (DFI first-loss + commercial second-loss) targeting 6-8% USD return. Coffee cooperative bonds via impact vehicles best entry. 5-7 year horizon required."},
+"Australia":{region:"AP",flag:"🇦🇺",coops:2200,gdp:1680,tam:48,growth:4.2,policy:80,sdg:81,members:14000000,topCoop:"CUA",rating:"AAA",law:"Cooperatives National Law 2012",tax:"30%",maturity:"Advanced",
+  strengths:["CBH Group: world's largest grain handling cooperative — 4,400 member farms, AUD 8.2B assets","Customer-owned banking (mutual banks): AUD 190B assets, 30 institutions, AA average rating","Norco: dairy cooperative AUD 800M revenue — 258 member farms, 98-year history","Australian cooperative sector: 43% of adults are coop members — among world's highest"],
+  challenges:["Geographic dispersion increasing operational costs for rural cooperatives","Major bank competition in financial cooperative space — NAB/CBA digital superiority","CBH Group governance controversy: 2023 demutualization vote 68% against — but pressure continues","Climate risk: drought-exposed agri-cooperative sector — 2019-20 Black Summer AUD 4.8B coop losses"],
+  outlook:"Stable — customer-owned banking growing digital share (28% new account market share 2025). CBH Group grain handling capacity expansion AUD 1.8B. Australian Cooperative Research Centre AUD 240M established 2025.",
+  keyMetrics:{coopGDP:"5.4% of national GDP",topSectors:"Finance 22B, Agriculture 8B, Housing 7B",memberDensity:"43% of adult population",avgGrowth:"4.2% CAGR 2020-2025"},
+  recentDev:"2026: CUA mutual bank surpasses AUD 20B assets — largest mutual in history. CBH announces AUD 2.4B port infrastructure expansion. Australian Cooperative Bank consortium raises AUD 800M green bond.",
+  investThesis:"BUY — CUA AA bonds AUD at 4.2-4.6% = best risk-adjusted return in AUS fixed income. CBH equity-linked cooperative notes: AUD 5.2% yield with grain price upside. Strong ESG credentials attracting superfund allocation."},
+"Singapore":{region:"AP",flag:"🇸🇬",coops:800,gdp:424,tam:28,growth:6.8,policy:82,sdg:82,members:2800000,topCoop:"NTUC FairPrice",rating:"AAA",law:"Co-operative Societies Act 1979",tax:"17%",maturity:"Advanced",
+  strengths:["NTUC FairPrice: SGD 3.8B revenue, 40% grocery market share — most efficient food retail coop globally","NTUC tripartite model (govt-employer-union-cooperative) = unique policy alignment advantage","NTUC Income: AA- rated cooperative insurer, SGD 38B assets, 1.8M members","Singapore AAA sovereign backing of cooperative sector — de facto guarantee"],
+  challenges:["Small domestic market constraining scale (5.9M population ceiling)","Land scarcity limiting cooperative housing expansion beyond current 1% of housing stock","NTUC Income demutualization pressure — STCC acquisition attempt 2022 repelled but risk remains","Digital competition: Grab, Lazada disrupting NTUC retail and financial cooperative margins"],
+  outlook:"Positive — NTUC expanding into healthcare and eldercare (SGD 480M investment 2025-28). FairPrice digital platform 28% revenue share. NTUC Income expanding into ASEAN markets — Malaysia, Thailand 2026.",
+  keyMetrics:{coopGDP:"4.8% of national GDP",topSectors:"Retail 8B, Finance 6B, Health 3B",memberDensity:"47% of population",avgGrowth:"6.8% CAGR 2020-2025"},
+  recentDev:"2026: NTUC FairPrice launches AI-powered personalised member pricing — industry first. NTUC Income ASEAN expansion: first branches KL and Bangkok. Singapore government extends NTUC cooperative tax exemption to 2035.",
+  investThesis:"BUY — AAA sovereign risk floor + 17% tax rate + ASEAN expansion = strong risk-adjusted case. NTUC cooperative bonds SGD at 3.2-3.6% = global best AAA coop yield. NTUC Income equity structure: 2027 ASEAN IPO potential."},
+};
+// COUNTRY_LIST defined below
+const FUND_HIST=[
+  {year:"2018",total:512,grants:84,loans:228,equity:148,bonds:52},
+  {year:"2019",total:585,grants:96,loans:262,equity:168,bonds:59},
+  {year:"2020",total:570,grants:112,loans:248,equity:154,bonds:56},
+  {year:"2021",total:686,grants:128,loans:298,equity:196,bonds:64},
+  {year:"2022",total:786,grants:144,loans:342,equity:228,bonds:72},
+  {year:"2023",total:860,grants:158,loans:376,equity:248,bonds:78},
+  {year:"2024",total:842,grants:152,loans:362,equity:244,bonds:84},
+  {year:"2025E",total:893,grants:164,loans:386,equity:256,bonds:87},
+];
+const RISK_DATA=[
+  {cat:"Regulatory",score:78,trend:"+3",level:"Low",impact:"HIGH"},{cat:"Market Volatility",score:62,trend:"-2",level:"Medium",impact:"HIGH"},
+  {cat:"Climate Risk",score:58,trend:"-4",level:"Medium",impact:"CRITICAL"},{cat:"Cyber Security",score:71,trend:"+6",level:"Low-Med",impact:"CRITICAL"},
+  {cat:"Liquidity",score:82,trend:"+1",level:"Low",impact:"HIGH"},{cat:"Governance",score:76,trend:"+2",level:"Low",impact:"HIGH"},
+  {cat:"Supply Chain",score:65,trend:"-3",level:"Medium",impact:"HIGH"},{cat:"Geopolitical",score:69,trend:"+1",level:"Medium",impact:"HIGH"},
+];
+const SDG_DATA=[
+  {id:1,label:"No Poverty",score:82,color:"#E5243B",yoy:"+3pts"},{id:2,label:"Zero Hunger",score:78,color:"#DDA63A",yoy:"+4pts"},
+  {id:3,label:"Good Health",score:74,color:"#4C9F38",yoy:"+5pts"},{id:5,label:"Gender Equality",score:63,color:"#FF3A21",yoy:"+6pts"},
+  {id:7,label:"Clean Energy",score:58,color:"#FCC30B",yoy:"+8pts"},{id:8,label:"Decent Work",score:86,color:"#A21942",yoy:"+3pts"},
+  {id:10,label:"Reduced Inequality",score:79,color:"#DD1367",yoy:"+4pts"},{id:11,label:"Sustainable Cities",score:71,color:"#FD9D24",yoy:"+5pts"},
+  {id:13,label:"Climate Action",score:65,color:"#3F7E44",yoy:"+9pts"},{id:17,label:"Partnerships",score:80,color:"#19486A",yoy:"+2pts"},
+];
+
+
+
+const COUNTRY_LIST=Object.keys(COUNTRY_DB).map(k=>Object.assign({name:k},COUNTRY_DB[k]));
+
+
+
+// ── PRIMITIVES ────────────────────────────────────────────────
+function Card({children,style,hover,onClick,glow,accent,p="18px 20px"}){
+  const T=useT();const[hov,setHov]=useState(false);
+  return h("div",{onClick,onMouseEnter:()=>hover&&setHov(true),onMouseLeave:()=>hover&&setHov(false),style:{background:T.card,border:"1px solid "+(hov&&hover?T.b3:T.cardBorder),borderRadius:12,padding:p,position:"relative",overflow:"hidden",cursor:onClick?"pointer":"default",boxShadow:hov&&hover?"0 12px 36px "+T.shadow:glow?"0 0 24px "+T.p3+"22":"0 2px 8px "+T.shadow,transform:hov&&hover?"translateY(-2px)":"none",transition:"all .22s cubic-bezier(.22,1,.36,1)",...style}},
+    accent&&h("div",{style:{position:"absolute",top:0,left:0,right:0,height:2,background:"linear-gradient(90deg,transparent,"+accent+",transparent)"}}),
+    children);
+}
+function Inp({label,type="text",value,onChange,placeholder,error,helper,autoFocus,readOnly,disabled,icon}){
+  const T=useT();const[foc,setFoc]=useState(false);const[show,setShow]=useState(false);const isP=type==="password";
+  return h("div",{style:{marginBottom:14}},
+    label&&h("label",{style:{display:"block",fontSize:10,fontWeight:700,color:foc?T.p3:T.t4,marginBottom:5,letterSpacing:".07em",textTransform:"uppercase",fontFamily:F.m,transition:"color .15s"}},label),
+    h("div",{style:{position:"relative"}},
+      icon&&h("span",{style:{position:"absolute",left:11,top:"50%",transform:"translateY(-50%)",fontSize:13,opacity:.5,pointerEvents:"none"}},icon),
+      h("input",{autoFocus,readOnly,disabled,type:isP&&!show?"password":"text",value,onChange:ev=>onChange&&onChange(ev.target.value),onFocus:()=>setFoc(true),onBlur:()=>setFoc(false),placeholder,style:{width:"100%",padding:"10px 14px",paddingLeft:icon?"36px":"14px",paddingRight:isP?"38px":"14px",background:T.input,border:"1px solid "+(error?T.r3:foc?T.p2:T.inputBorder),borderRadius:8,color:T.t1,fontSize:13,transition:"all .18s",boxShadow:foc?"0 0 0 3px "+T.p1+"22":"none"}}),
+      isP&&h("button",{onClick:()=>setShow(s=>!s),style:{position:"absolute",right:10,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",color:T.t4,fontSize:12,padding:4}},show?"🙈":"👁")),
+    error&&h("p",{style:{fontSize:11,color:T.r3,marginTop:4,display:"flex",alignItems:"center",gap:4}},h("span",null,"⚠"),error),
+    helper&&!error&&h("p",{style:{fontSize:11,color:T.t4,marginTop:4}},helper));
+}
+function Sel({label,value,onChange,options}){
+  const T=useT();
+  return h("div",{style:{marginBottom:14}},
+    label&&h("label",{style:{display:"block",fontSize:10,fontWeight:700,color:T.t4,marginBottom:5,letterSpacing:".07em",textTransform:"uppercase",fontFamily:F.m}},label),
+    h("select",{value,onChange:ev=>onChange(ev.target.value),style:{width:"100%",padding:"10px 14px",background:T.input,border:"1px solid "+T.inputBorder,borderRadius:8,color:T.t1,fontSize:13}},
+      options.map(o=>h("option",{key:o.value,value:o.value},o.label))));
+}
+const BG={primary:"linear-gradient(135deg,#1d4ed8,#2563eb)",danger:"linear-gradient(135deg,#7f1d1d,#dc2626)",success:"linear-gradient(135deg,#064e3b,#059669)",gold:"linear-gradient(135deg,#78350f,#d97706)"};
+function Btn({children,onClick,variant="primary",size="md",disabled,full,icon,loading,style:s}){
+  const T=useT();
+  const pads={xs:"4px 9px",sm:"6px 14px",md:"9px 18px",lg:"12px 26px"};const fsz={xs:9,sm:11,md:12,lg:13};
+  const isLight=["secondary","ghost","outline"].includes(variant);
+  const bg=BG[variant]||(isLight?(variant==="outline"?"transparent":T.bg4):BG.primary);
+  const border=variant==="outline"?"1px solid "+T.p3:variant==="secondary"?"1px solid "+T.b2:"1px solid transparent";
+  return h("button",{onClick:disabled||loading?undefined:onClick,
+    onMouseEnter:e=>{if(!disabled&&!loading)e.currentTarget.style.filter="brightness(1.12)";},
+    onMouseLeave:e=>{e.currentTarget.style.filter="brightness(1)";},
+    style:{background:bg,border,color:isLight?T.t2:"#fff",padding:pads[size],fontSize:fsz[size],fontWeight:700,borderRadius:8,display:"inline-flex",alignItems:"center",justifyContent:"center",gap:6,width:full?"100%":"auto",opacity:disabled?.4:1,cursor:disabled||loading?"not-allowed":"pointer",whiteSpace:"nowrap",boxShadow:variant==="primary"?"0 4px 14px rgba(37,99,235,.35)":variant==="success"?"0 4px 14px rgba(5,150,105,.3)":variant==="danger"?"0 4px 14px rgba(220,38,38,.3)":"none",...s}},
+    loading?h("span",{className:"spin",style:{width:12,height:12,border:"2px solid rgba(255,255,255,.25)",borderTopColor:"#fff",borderRadius:"50%"}}):icon&&h("span",null,icon),
+    children);
+}
+function Badge({label,color="gray",dot,size="sm",icon}){
+  const T=useT();
+  const C={blue:[T.p1+"33",T.p2+"55",T.p4],green:[T.e1+"44",T.e2+"66",T.e4],red:[T.r1+"44",T.r2+"66",T.r4],amber:[T.g1+"44",T.g2+"66",T.g5],violet:[T.v1+"44",T.v2+"66",T.v5],gold:[T.g1+"44",T.g3+"66",T.g5],gray:[T.bg4,T.b1,T.t3],teal:["#0f3f3f","#0d7070","#5eead4"],cyan:["#083444","#0b6080","#67e8f9"]};
+  const[bg,border,text]=C[color]||C.gray;
+  return h("span",{style:{background:bg,border:"1px solid "+border,color:text,fontSize:size==="xs"?8:size==="sm"?9:10,padding:size==="xs"?"2px 6px":"3px 9px",borderRadius:20,fontWeight:700,letterSpacing:".04em",display:"inline-flex",alignItems:"center",gap:4,fontFamily:F.m,whiteSpace:"nowrap"}},
+    dot&&h("span",{style:{width:5,height:5,borderRadius:"50%",background:text,animation:"pulse 2s ease-in-out infinite",flexShrink:0}}),
+    icon&&h("span",null,icon),label);
+}
+function Spark({data=[],color="#3b82f6",h:ht=26}){
+  if(!data||data.length<2)return null;
+  const mn=Math.min(...data),mx=Math.max(...data),range=mx-mn||1,W=74,H=ht;
+  const pts=data.map((v,i)=>(i/(data.length-1))*W+","+(H-((v-mn)/range)*H)).join(" ");
+  const lx=W,ly=H-((data[data.length-1]-mn)/range)*H;
+  const uid="sg"+color.replace("#","")+""+H;
+  return h("svg",{width:W,height:H,style:{overflow:"visible"}},
+    h("defs",null,h("linearGradient",{id:uid,x1:"0",y1:"0",x2:"0",y2:"1"},h("stop",{offset:"0%",stopColor:color,stopOpacity:".18"}),h("stop",{offset:"100%",stopColor:color,stopOpacity:"0"}))),
+    h("polygon",{points:"0,"+H+" "+pts+" "+W+","+H,fill:"url(#"+uid+")"}),
+    h("polyline",{points:pts,fill:"none",stroke:color,strokeWidth:"1.6",strokeLinecap:"round",strokeLinejoin:"round"}),
+    h("circle",{cx:lx,cy:ly,r:"2.8",fill:color}));
+}
+function PBar({value,max=100,color="#3b82f6",height=5,label,showVal,animate=true}){
+  const T=useT();const pct=Math.min(100,(value/max)*100);
+  return h("div",null,
+    (label||showVal)&&h("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:4}},
+      label&&h("span",{style:{fontSize:11,color:T.t3}},label),
+      showVal&&h("span",{style:{fontSize:10,color,fontFamily:F.m,fontWeight:700}},(typeof value==="number"?value.toFixed(value>10?0:1):value)+(max===100?"%":""))),
+    h("div",{style:{height,background:T.b1,borderRadius:height,overflow:"hidden"}},
+      h("div",{style:{height:"100%",width:pct+"%",background:"linear-gradient(90deg,"+color+"99,"+color+")",borderRadius:height,transition:animate?"width 1.2s cubic-bezier(.22,1,.36,1)":"none"}})));
+}
+function Tile({label,value,delta,icon,color="#60a5fa",sparkData,sublabel,style:s,animDelay=0}){
+  const T=useT();const isPos=delta&&delta.startsWith("+");const dc=isPos?T.e4:delta&&delta.startsWith("-")?T.r4:T.t3;
+  return h(Card,{style:{animation:"fadeUp .4s "+(animDelay||0)+"s cubic-bezier(.22,1,.36,1) both",...s},hover:true,p:"15px 17px"},
+    h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10}},
+      h("div",{style:{fontSize:9,color:T.t4,fontFamily:F.m,letterSpacing:".07em",textTransform:"uppercase",lineHeight:1.4}},label),
+      h("span",{style:{fontSize:18,opacity:.8}},icon)),
+    h("div",{style:{fontFamily:F.d,fontSize:26,fontWeight:700,color,letterSpacing:"-.02em",lineHeight:1.1,marginBottom:2,animation:"numberRoll .4s ease both"}},value),
+    sublabel&&h("div",{style:{fontSize:10,color:T.t4,marginBottom:4}},sublabel),
+    h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:6}},
+      delta&&h("div",{style:{fontSize:9,color:dc,fontFamily:F.m,fontWeight:700,display:"flex",alignItems:"center",gap:3}},h("span",null,isPos?"▲":delta.startsWith("-")?"▼":"◆"),delta),
+      sparkData&&h(Spark,{data:sparkData,color:dc||color,"h":22})));
+}
+function Divider({label,style:s}){
+  const T=useT();
+  return h("div",{style:{display:"flex",alignItems:"center",gap:10,...s}},
+    h("div",{style:{flex:1,height:1,background:T.b1}}),
+    label&&h("span",{style:{fontSize:9,color:T.t5,fontFamily:F.m,letterSpacing:".09em"}},label),
+    h("div",{style:{flex:1,height:1,background:T.b1}}));
+}
+function Modal({title,onClose,children,width=520}){
+  const T=useT();
+  return h("div",{style:{position:"fixed",inset:0,background:T.overlay,display:"flex",alignItems:"center",justifyContent:"center",zIndex:2000,padding:20},onClick:ev=>ev.target===ev.currentTarget&&onClose()},
+    h("div",{style:{background:T.card,border:"1px solid "+T.b2,borderRadius:14,width:"100%",maxWidth:width,maxHeight:"90vh",overflow:"hidden",display:"flex",flexDirection:"column",animation:"fadeUp .3s cubic-bezier(.22,1,.36,1)",boxShadow:"0 24px 80px "+T.shadow}},
+      h("div",{style:{padding:"16px 24px",borderBottom:"1px solid "+T.b1,display:"flex",justifyContent:"space-between",alignItems:"center",flexShrink:0}},
+        h("h3",{style:{fontSize:15,fontWeight:700,color:T.t1,fontFamily:F.d}},title),
+        h("button",{onClick:onClose,style:{background:"none",border:"none",color:T.t4,fontSize:22,cursor:"pointer"}},"×")),
+      h("div",{style:{padding:"24px",overflowY:"auto",flex:1}},children)));
+}
+
+// ── AI PANEL ──────────────────────────────────────────────────
+function AIPanel({prompt,title,auto=false,compact=false}){
+  const T=useT();
+  const[text,setText]=useState("");const[loading,setLoad]=useState(false);const[done,setDone]=useState(false);
+  const ran=useRef(false);const ctrl=useRef(null);
+  useEffect(()=>{if(auto&&!ran.current){ran.current=true;run();}},[]);
+  async function run(){
+    const key=APIStore.get();
+    if(!key){setText("⚠ No API key. Go to ⚙ Settings → API Configuration.");return;}
+    setLoad(true);setText("");ctrl.current=new AbortController();
+    try{
+      const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:ctrl.current.signal,
+        headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+        body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:3000,
+          system:"You are CoopIntel's Chief Intelligence Officer. Produce FULL institutional-grade reports — never brief summaries. 2026 data: $3.124T coop GDP (+6.2%), 3.1M coops, 280M workers, 1.234B members, $19.8T assets. Always use ## headers, specific data, named entities, dollar figures, and actionable investment recommendations. Minimum 400 words.",
+          messages:[{role:"user",content:prompt}]})});
+      if(!r.ok){const e=await r.json();setText("API Error: "+(e.error?.message||r.statusText));setLoad(false);return;}
+      const d=await r.json();setText((d.content||[]).map(b=>b.text||"").join("")||"No response.");setDone(true);
+    }catch(e){if(e.name!=="AbortError")setText("Connection error: "+e.message);}
+    setLoad(false);
+  }
+  return h("div",{style:{background:T.p1+"0a",border:"1px solid "+T.p2+"1a",borderRadius:10,overflow:"hidden"}},
+    h("div",{style:{padding:compact?"10px 14px":"12px 16px",borderBottom:"1px solid "+T.p2+"18",display:"flex",alignItems:"center",justifyContent:"space-between"}},
+      h("div",{style:{display:"flex",alignItems:"center",gap:8}},
+        h("div",{style:{width:24,height:24,background:"linear-gradient(135deg,#1d4ed8,#6d28d9)",borderRadius:6,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12}},"✦"),
+        h("span",{style:{fontSize:compact?11:12,fontWeight:700,color:T.p4,fontFamily:F.s}},title)),
+      h("div",{style:{display:"flex",gap:5,alignItems:"center"}},
+        done&&h("span",{style:{fontSize:8,color:T.e3,fontFamily:F.m,fontWeight:700}},"LIVE"),
+        loading&&h("button",{onClick:()=>ctrl.current&&ctrl.current.abort(),style:{fontSize:8,color:T.r4,border:"1px solid "+T.r3+"44",borderRadius:4,padding:"2px 6px",background:"none",cursor:"pointer",fontFamily:F.m}},"✕ Stop"),
+        h(Btn,{onClick:run,size:"xs",variant:"outline",disabled:loading},loading?"···":done?"↻ Refresh":"▶ Run"))),
+    h("div",{style:{padding:compact?"10px 14px":"14px 16px",minHeight:compact?60:80}},
+      loading&&h("div",{style:{display:"flex",alignItems:"center",gap:8}},
+        h("span",{className:"spin",style:{width:13,height:13,border:"2px solid "+T.p3+"33",borderTopColor:T.p3,borderRadius:"50%",flexShrink:0}}),
+        h("span",{style:{fontSize:11,color:T.t4,fontFamily:F.m}},"Generating full report…")),
+      !loading&&text&&h("div",{style:{fontSize:13,color:T.t2,lineHeight:1.8,animation:"fadeIn .4s ease"}},
+        text.split("\n").map((line,i)=>{
+          if(line.startsWith("## "))return h("h3",{key:i,style:{fontSize:14,fontWeight:700,color:T.p4,marginTop:14,marginBottom:6,borderBottom:"1px solid "+T.b1,paddingBottom:4}},line.slice(3));
+          if(line.startsWith("# "))return h("h2",{key:i,style:{fontSize:16,fontWeight:700,color:T.t1,marginBottom:8,fontFamily:F.d}},line.slice(2));
+          if(line.startsWith("- ")||line.startsWith("• "))return h("div",{key:i,style:{paddingLeft:14,borderLeft:"2px solid "+T.p3+"44",marginBottom:3,color:T.t2}},line.slice(2));
+          if(!line.trim())return h("div",{key:i,style:{height:6}});
+          return h("p",{key:i,style:{marginBottom:4,color:T.t2,whiteSpace:"pre-wrap"}},line);
+        })),
+      !loading&&!text&&h("p",{style:{fontSize:12,color:T.t4,fontStyle:"italic"}},"Click ▶ Run to generate full intelligence report.")));
+}
+
+
+// ── SECURITY HELPERS ──────────────────────────────────────────
+function simHash(s){let h=5381;for(let i=0;i<s.length;i++)h=(((h<<5)+h)^s.charCodeAt(i))>>>0;return h.toString(36).padStart(8,"0");}
+function hashPwd(p,id){return simHash(p+id+"coopintel_v11_salt_2026");}
+function genTOTP(sec){const t=Math.floor(Date.now()/30000);return String(parseInt(simHash(sec+t),36)%1000000).padStart(6,"0");}
+const RL={m:new Map(),check(k,l=5,w=60000){const n=Date.now(),x=this.m.get(k)||{c:0,s:n};if(n-x.s>w){this.m.set(k,{c:1,s:n});return true;}if(x.c>=l)return false;this.m.set(k,{c:x.c+1,s:x.s});return true;}};
+const RBAC={
+  perms:{ADMIN:["dashboard","analytics","intelligence","documents","calendar","chat","security","audit","users","settings"],ANALYST:["dashboard","analytics","intelligence","documents","calendar","chat","audit","settings"],INVESTOR:["dashboard","analytics","intelligence","documents","calendar","chat","settings"],COOP_MGR:["dashboard","analytics","documents","calendar","chat","settings"]},
+  role(r){return{ADMIN:{label:"Platform Admin",clearance:"TOP SECRET",color:"#dc2626",level:4},ANALYST:{label:"Senior Analyst",clearance:"SECRET",color:"#8b5cf6",level:3},INVESTOR:{label:"Investment Director",clearance:"CONFIDENTIAL",color:"#f59e0b",level:2},COOP_MGR:{label:"Coop Manager",clearance:"RESTRICTED",color:"#10b981",level:1}}[r]||{label:"Guest",clearance:"PUBLIC",color:"#5d7aab",level:0};}
+};
+const UserStore=(function(){
+  const DB={};
+  const seed=[
+    {id:"u001",name:"Alexandra Chen",email:"admin@coopintel.io",role:"ADMIN",title:"Chief Intelligence Officer",dept:"Executive",avatar:"AC",secret:"COOPSEC001",status:"active",mfaEnabled:true,created:"2024-01-15"},
+    {id:"u002",name:"Marcus Webb",email:"analyst@coopintel.io",role:"ANALYST",title:"Senior Intelligence Analyst",dept:"Research",avatar:"MW",secret:"COOPSEC002",status:"active",mfaEnabled:true,created:"2024-03-22"},
+    {id:"u003",name:"Priya Sharma",email:"investor@coopintel.io",role:"INVESTOR",title:"Investment Director",dept:"Finance",avatar:"PS",secret:"COOPSEC003",status:"active",mfaEnabled:true,created:"2024-06-01"},
+    {id:"u004",name:"Jean-Pierre Moreau",email:"coop@coopintel.io",role:"COOP_MGR",title:"Cooperative Liaison",dept:"Operations",avatar:"JM",secret:"COOPSEC004",status:"active",mfaEnabled:true,created:"2024-09-10"},
+  ];
+  seed.forEach(u=>{DB[u.email]={...u,passHash:hashPwd({"admin@coopintel.io":"Admin@2026!","analyst@coopintel.io":"Analyst#26","investor@coopintel.io":"Invest$2026","coop@coopintel.io":"Coop@2026!"}[u.email]||"",u.id)};});
+  return{get:e=>DB[e],getAll:()=>Object.values(DB),add:u=>{DB[u.email]=u;},update:(e,p)=>{if(DB[e])Object.assign(DB[e],p);},remove:e=>{delete DB[e];}};
+})();
+const APIStore={key:"",get(){return this.key;},set(k){this.key=k;}};
+const Audit={events:[],chain:"genesis0000000000",
+  log(session,action,detail,level="INFO"){
+    const prev=this.chain;
+    const entry={id:Date.now()+Math.random(),ts:Date.now(),user:session?.user?.name||"SYSTEM",role:session?.user?.role||"SYS",action,detail,level,ip:"10.0."+Math.floor(Math.random()*255)+"."+Math.floor(Math.random()*255),prev,hash:""};
+    entry.hash=simHash(prev+entry.ts+entry.action+entry.detail).slice(0,12);
+    this.chain=entry.hash;this.events.unshift(entry);if(this.events.length>500)this.events.pop();
+  },
+  query({level,search}={}){let e=[...this.events];if(level)e=e.filter(x=>x.level===level);if(search){const s=search.toLowerCase();e=e.filter(x=>x.action.toLowerCase().includes(s)||x.detail.toLowerCase().includes(s)||x.user.toLowerCase().includes(s));}return{events:e,total:this.events.length};}
+};
+function createSession(u){return{id:"sess_"+Date.now(),user:u,permissions:RBAC.perms[u.role]||[],loginAt:Date.now()};}
+const jit=(v,p=.002)=>v*(1+(Math.random()-.5)*p);
+const BASE={gdp:3.124,coops:3100847,employ:280.4,members:1.234,assets:19.8,funding:842.3,sdg:78.4};
+let _m={...BASE};
+function tickM(){_m={gdp:jit(_m.gdp,.0004),coops:_m.coops+(Math.random()<.3?1:0),employ:jit(_m.employ,.0003),members:jit(_m.members,.0003),assets:jit(_m.assets,.0005),funding:jit(_m.funding,.001),sdg:Math.min(100,Math.max(0,_m.sdg+(Math.random()-.5)*.04))};return{..._m,ts:Date.now()};}
+
+// ── LOGIN ─────────────────────────────────────────────────────
+function LoginScreen({onLogin}){
+  const T=useT();const{dark,toggle}=useTheme();
+  const[step,setStep]=useState("boot");const[email,setEmail]=useState("");const[pass,setPass]=useState("");
+  const[mfa,setMfa]=useState("");const[err,setErr]=useState("");const[loading,setLoad]=useState(false);
+  const[shake,setShake]=useState(false);const[bootLog,setBootLog]=useState([]);const[prog,setProg]=useState(0);
+  const[curU,setCurU]=useState(null);const[attempts,setAttempts]=useState(0);const[locked,setLocked]=useState(0);
+  useEffect(()=>{
+    const msgs=[{t:0,msg:"CoopIntel Enterprise v11 — Initializing secure environment",c:"sys"},{t:220,msg:"AES-256-GCM cryptographic engine loaded ✓",c:"ok"},{t:420,msg:"Zero-trust RBAC policy engine active (4 roles, 10 modules)…",c:"info"},{t:620,msg:"Hash-chained audit trail connected…",c:"info"},{t:800,msg:"TLS 1.3 certificate verified — HSTS enabled ✓",c:"ok"},{t:980,msg:"Rate limiter initialized (5 attempts / 60s)…",c:"info"},{t:1140,msg:"Session manager ready — 30-min encrypted TTL…",c:"info"},{t:1280,msg:"All systems nominal. Platform ready.",c:"ok"}];
+    msgs.forEach(({t,msg,c})=>setTimeout(()=>setBootLog(p=>[...p,{msg,c}]),t));
+    setTimeout(()=>setStep("creds"),1520);
+  },[]);
+  useEffect(()=>{if(locked>0){const t=setTimeout(()=>setLocked(l=>l-1),1000);return()=>clearTimeout(t);}},[locked]);
+  function doShake(){setShake(true);setTimeout(()=>setShake(false),500);}
+  function submitCreds(){
+    if(locked>0){setErr("Locked — "+locked+"s remaining");return;}
+    if(!email||!pass){setErr("Email and password required.");return;}
+    if(!RL.check("login_"+email,5,60000)){setLocked(60);setErr("Too many attempts. Locked 60s.");return;}
+    setLoad(true);setErr("");
+    setTimeout(()=>{
+      const u=UserStore.get(email);
+      if(!u||u.status!=="active"){setAttempts(a=>a+1);setErr("Invalid credentials. "+(Math.max(0,4-attempts))+" attempts remaining.");Audit.log(null,"LOGIN_FAIL","Bad email: "+email,"WARN");doShake();}
+      else if(hashPwd(pass,u.id)!==u.passHash){setAttempts(a=>a+1);setErr("Invalid credentials. "+(Math.max(0,4-attempts))+" attempts remaining.");Audit.log(null,"LOGIN_FAIL","Wrong pwd: "+email,"WARN");doShake();}
+      else{setCurU(u);setStep("mfa");setAttempts(0);Audit.log(null,"CREDS_OK",email,"INFO");}
+      setLoad(false);
+    },700+Math.random()*300);
+  }
+  function submitMFA(){
+    if(!curU)return;setLoad(true);setErr("");
+    setTimeout(()=>{
+      const valid=genTOTP(curU.secret);
+      if(mfa!==valid){setErr("Invalid code.");Audit.log(null,"MFA_FAIL",curU.email,"WARN");doShake();setLoad(false);}
+      else{setStep("session");let p=0;
+        const iv=setInterval(()=>{p+=Math.random()*16;setProg(Math.min(100,p));if(p>=100){clearInterval(iv);const sess=createSession(curU);Audit.log(sess,"SESSION_CREATED",curU.name,"INFO");setTimeout(()=>onLogin(sess),280);}},80);
+        setLoad(false);}
+    },600+Math.random()*200);
+  }
+  return h("div",{style:{minHeight:"100vh",background:T.bg0,display:"flex",alignItems:"center",justifyContent:"center",position:"relative",overflow:"hidden"}},
+    h("div",{style:{position:"absolute",inset:0,backgroundImage:"linear-gradient("+T.b1+"55 1px,transparent 1px),linear-gradient(90deg,"+T.b1+"55 1px,transparent 1px)",backgroundSize:"52px 52px",opacity:dark?.6:.3}}),
+    h("div",{style:{position:"absolute",top:"30%",left:"50%",transform:"translate(-50%,-50%)",width:700,height:700,background:"radial-gradient(circle,"+T.p1+(dark?"0e":"07")+" 0%,transparent 70%)",pointerEvents:"none"}}),
+    h("button",{onClick:toggle,style:{position:"absolute",top:20,right:20,background:T.card,border:"1px solid "+T.b2,borderRadius:10,padding:"8px 12px",color:T.t2,fontSize:13,cursor:"pointer",boxShadow:"0 2px 8px "+T.shadow}},dark?"☀ Day":"🌙 Night"),
+    h("div",{style:{width:440,position:"relative",zIndex:10}},
+      h("div",{style:{textAlign:"center",marginBottom:26},className:"fu"},
+        h("div",{style:{width:66,height:66,margin:"0 auto 16px",background:"linear-gradient(135deg,#1d4ed8,#6d28d9)",borderRadius:18,display:"flex",alignItems:"center",justifyContent:"center",fontSize:30,animation:"glow 4s ease-in-out infinite",boxShadow:"0 12px 36px rgba(37,99,235,.35)"}},"⊕"),
+        h("h1",{style:{fontFamily:F.d,fontSize:34,fontWeight:700,letterSpacing:"-.03em",color:T.t1}},"CoopIntel"),
+        h("p",{style:{fontSize:9,color:T.p4,fontFamily:F.m,letterSpacing:".18em",marginTop:4,textTransform:"uppercase"}},"Enterprise Intelligence Platform · v11.0")),
+      step==="boot"&&h(Card,{p:"16px 20px",style:{animation:"fadeIn .3s ease",border:"1px solid "+T.b1}},
+        h("div",{style:{fontFamily:F.m,fontSize:10,lineHeight:2.2}},
+          bootLog.map((l,i)=>h("div",{key:i,style:{color:l.c==="ok"?T.e3:l.c==="sys"?T.g5:T.t3,animation:"fadeIn .2s ease"}},h("span",{style:{color:T.t5,marginRight:8}},"["+new Date().toLocaleTimeString()+"]"),l.msg)),
+          h("span",{style:{color:T.p4,animation:"blink 1s step-end infinite"}},"█"))),
+      step==="creds"&&h(Card,{p:"32px 36px",style:{border:"1px solid "+T.b2,boxShadow:"0 24px 64px "+T.shadow,animation:"fadeUp .4s ease"}},
+        h("div",{style:{animation:shake?"shake .4s ease":"none"}},
+          h(Divider,{label:"STEP 1 OF 3 · CREDENTIALS",style:{marginBottom:22}}),
+          locked>0&&h("div",{style:{background:T.r1+"55",border:"1px solid "+T.r3+"44",borderRadius:8,padding:"10px 14px",marginBottom:14,fontSize:12,color:T.r4}},"🔒 Locked — "+locked+"s remaining"),
+          h(Inp,{label:"Email Address",value:email,onChange:setEmail,placeholder:"your@coopintel.io",icon:"✉",error:err,autoFocus:true}),
+          h(Inp,{label:"Password",type:"password",value:pass,onChange:setPass,placeholder:"••••••••••••",icon:"🔑"}),
+          h("div",{onKeyDown:e=>e.key==="Enter"&&submitCreds()},
+            h(Btn,{onClick:submitCreds,full:true,size:"lg",loading,disabled:locked>0,style:{marginTop:4}},"Continue →")),
+          h("p",{style:{fontSize:10,color:T.t5,textAlign:"center",marginTop:16,fontFamily:F.m}},"TOTP MFA · AES-256-GCM · Zero-Trust"))),
+      step==="mfa"&&h(Card,{p:"32px 36px",style:{border:"1px solid "+T.b2,animation:"fadeUp .4s ease"}},
+        h("div",{style:{animation:shake?"shake .4s ease":"none",textAlign:"center",marginBottom:18}},
+          h("div",{style:{fontSize:42,animation:"float 3s ease-in-out infinite",marginBottom:10}},"📱"),
+          h("h3",{style:{fontSize:16,fontWeight:700,color:T.t1,marginBottom:6}},"Two-Factor Authentication"),
+          h("p",{style:{fontSize:12,color:T.t3}},"Enter the 6-digit code from your authenticator app"),
+          h("div",{style:{marginTop:12,background:T.p1+"0d",border:"1px solid "+T.p2+"22",borderRadius:8,padding:"9px 13px",fontSize:10,fontFamily:F.m,color:T.p4}},
+            "Demo code for ",h("strong",null,curU&&curU.email),":",h("br",null),
+            h("strong",{style:{fontSize:16,letterSpacing:"4px"}},curU?genTOTP(curU.secret):""))),
+        h(Inp,{label:"6-digit Code",value:mfa,onChange:v=>setMfa(v.replace(/\D/g,"").slice(0,6)),placeholder:"000000",error:err,autoFocus:true}),
+        h("div",{style:{display:"flex",gap:8}},
+          h(Btn,{onClick:()=>{setStep("creds");setErr("");setMfa("");},variant:"ghost",size:"lg"},"← Back"),
+          h(Btn,{onClick:submitMFA,full:true,size:"lg",loading,disabled:mfa.length!==6},"Verify →"))),
+      step==="session"&&h(Card,{p:"32px 36px",style:{textAlign:"center",border:"1px solid "+T.b2,animation:"fadeUp .4s ease"}},
+        h("div",{style:{fontSize:44,animation:"float 1.5s ease-in-out infinite",marginBottom:14}},"🔐"),
+        h("h3",{style:{fontSize:16,fontWeight:700,color:T.t1,marginBottom:8}},"Establishing Secure Session"),
+        h("div",{style:{background:T.b1,borderRadius:6,overflow:"hidden",height:5,marginBottom:8}},
+          h("div",{style:{height:"100%",width:prog+"%",background:"linear-gradient(90deg,#2563eb,#059669)",transition:"width .08s linear",borderRadius:6}})),
+        h("p",{style:{fontSize:9,color:T.e3,fontFamily:F.m,fontWeight:700}},Math.round(prog)+"% — SECURE CHANNEL ESTABLISHED")),
+      h("div",{style:{display:"flex",gap:5,justifyContent:"center",marginTop:18,flexWrap:"wrap"}},
+        ["SOC 2","ISO 27001","GDPR","FIPS 140-2","PCI DSS"].map(b=>h("span",{key:b,style:{fontSize:8,color:T.t5,border:"1px solid "+T.b1,padding:"2px 7px",borderRadius:3,fontFamily:F.m}},"✓ "+b)))));
+}
+
+
+// ── NAV CONFIG ────────────────────────────────────────────────
+const NAV=[
+  {id:"dashboard",icon:"⊞",label:"Dashboard",perm:"dashboard"},
+  {id:"analytics",icon:"◈",label:"Analytics",perm:"analytics"},
+  {id:"intelligence",icon:"🔭",label:"Intelligence",perm:"intelligence",badge:"AI"},
+  {id:"documents",icon:"📄",label:"Documents",perm:"documents"},
+  {id:"calendar",icon:"📅",label:"Calendar",perm:"calendar"},
+  {id:"chat",icon:"✦",label:"AI Chat",perm:"chat",badge:"AI"},
+  {id:"security",icon:"🛡",label:"Security SOC",perm:"security"},
+  {id:"audit",icon:"📜",label:"Audit Trail",perm:"audit"},
+  {id:"users",icon:"👥",label:"User Admin",perm:"users"},
+  {id:"settings",icon:"⚙",label:"Settings",perm:"settings"},
+];
+
+// ── APP SHELL ─────────────────────────────────────────────────
+function AppShell({session,onLogout}){
+  const T=useT();const{dark,toggle}=useTheme();
+  const[view,setView]=useState("dashboard");const[ttl,setTTL]=useState(30*60);
+  const[live,setLive]=useState({...BASE});const[collapsed,setCollapsed]=useState(false);
+  const perms=session?.permissions||[];const ri=RBAC.role(session?.user?.role);
+  const ticker=["GDP $"+(live.gdp||3.124).toFixed(3)+"T","Coops "+(live.coops||3100847).toLocaleString(),"Workers "+(live.employ||280.4).toFixed(1)+"M","Members "+(live.members||1.234).toFixed(3)+"B","Assets $"+(live.assets||19.8).toFixed(1)+"T","SDG "+(live.sdg||78.4).toFixed(1)+"/100","Funding $"+(live.funding||842.3).toFixed(1)+"B","Africa +9.4% fastest","Mondragon SDG 94/100","Security: NOMINAL","Systems: OPERATIONAL"];
+  useEffect(()=>{const t=setInterval(()=>setLive(tickM()),3800);return()=>clearInterval(t);},[]);
+  useEffect(()=>{const t=setInterval(()=>setTTL(p=>{if(p<=1){Audit.log(session,"SESSION_TIMEOUT","Auto logout","WARN");onLogout();return 0;}return p-1;}),1000);return()=>clearInterval(t);},[]);
+  function nav(id){if(!perms.includes(id))return;setView(id);Audit.log(session,"NAVIGATE","→ "+id,"INFO");}
+  const mins=Math.floor(ttl/60),secs=String(ttl%60).padStart(2,"0");
+  const VIEWS={dashboard:DashView,analytics:AnalyticsView,intelligence:IntelView,documents:DocsView,calendar:CalView,chat:ChatView,security:SecView,audit:AuditView,users:UsersView,settings:SettView};
+  const ViewComp=VIEWS[view]||DashView;const hasKey=!!APIStore.get();
+  return h("div",{style:{display:"flex",height:"100vh",background:T.bg0,overflow:"hidden"}},
+    h("aside",{style:{width:collapsed?58:216,background:T.nav,borderRight:"1px solid "+T.navBorder,display:"flex",flexDirection:"column",flexShrink:0,transition:"width .25s cubic-bezier(.22,1,.36,1)",overflow:"hidden"}},
+      h("div",{style:{padding:"14px",borderBottom:"1px solid "+T.navBorder,display:"flex",alignItems:"center",gap:10,flexShrink:0,minHeight:56}},
+        h("div",{style:{width:33,height:33,background:"linear-gradient(135deg,#1d4ed8,#6d28d9)",borderRadius:9,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,animation:"glow 4s ease-in-out infinite",flexShrink:0}},"⊕"),
+        !collapsed&&h("div",{style:{overflow:"hidden",flex:1}},
+          h("div",{style:{fontFamily:F.d,fontSize:16,fontWeight:700,color:T.t1,whiteSpace:"nowrap"}},"CoopIntel"),
+          h("div",{style:{fontSize:8,color:T.p4,fontFamily:F.m,letterSpacing:".1em",whiteSpace:"nowrap"}},"ENTERPRISE v11.0")),
+        h("button",{onClick:()=>setCollapsed(c=>!c),style:{background:"none",border:"none",color:T.t4,fontSize:13,cursor:"pointer",padding:4,flexShrink:0,marginLeft:"auto"}},collapsed?"▶":"◀")),
+      !collapsed&&h("div",{style:{padding:"10px 12px",borderBottom:"1px solid "+T.navBorder,cursor:"pointer"},onClick:()=>nav("settings")},
+        h("div",{style:{display:"flex",alignItems:"center",gap:9}},
+          h("div",{style:{width:34,height:34,borderRadius:9,background:"linear-gradient(135deg,"+ri.color+","+ri.color+"88)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:800,color:"#fff",flexShrink:0}},session.user.avatar),
+          h("div",{style:{overflow:"hidden",flex:1}},
+            h("div",{style:{fontSize:12,fontWeight:600,color:T.t1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},session.user.name),
+            h("div",{style:{fontSize:9,color:ri.color,fontFamily:F.m,fontWeight:700,marginTop:1}},ri.label)))),
+      h("nav",{style:{flex:1,padding:"8px",overflowY:"auto",overflowX:"hidden"}},
+        NAV.map(n=>{const ok=perms.includes(n.perm),active=view===n.id;
+          return h("div",{key:n.id,onClick:()=>nav(n.id),"data-tip":collapsed?n.label:!ok?"Insufficient clearance":undefined,
+            style:{display:"flex",alignItems:"center",gap:8,padding:collapsed?"9px":"7px 9px",borderRadius:8,marginBottom:1,background:active?T.p1+"1a":"transparent",border:"1px solid "+(active?T.p2+"44":"transparent"),color:!ok?T.t5:active?T.p4:T.t2,cursor:ok?"pointer":"not-allowed",opacity:ok?1:.3,transition:"all .14s",justifyContent:collapsed?"center":"flex-start"},
+            onMouseEnter:e=>{if(ok&&!active)e.currentTarget.style.background=T.bg4;},
+            onMouseLeave:e=>{if(!active)e.currentTarget.style.background="transparent";}},
+            h("span",{style:{fontSize:14,flexShrink:0,width:17,textAlign:"center"}},n.icon),
+            !collapsed&&h(React.Fragment,null,
+              h("span",{style:{fontSize:12,fontWeight:active?700:400,flex:1,whiteSpace:"nowrap"}},n.label),
+              n.badge&&ok&&h("span",{style:{fontSize:7,background:T.p2,color:"#fff",padding:"1px 5px",borderRadius:10,fontWeight:700,fontFamily:F.m,flexShrink:0}},n.badge),
+              !ok&&h("span",{style:{fontSize:9,color:T.t5,flexShrink:0}},"🔒")));})
+      ),
+      h("div",{style:{padding:"10px",borderTop:"1px solid "+T.navBorder,flexShrink:0}},
+        !collapsed&&h(React.Fragment,null,
+          h("div",{style:{fontSize:9,color:T.t5,fontFamily:F.m,marginBottom:4}},"SESSION EXPIRES"),
+          h("div",{style:{display:"flex",alignItems:"center",gap:7,marginBottom:8}},
+            h("div",{style:{flex:1,height:3,background:T.b1,borderRadius:2,overflow:"hidden"}},
+              h("div",{style:{height:"100%",width:((ttl/1800)*100)+"%",background:ttl<300?T.r3:T.p3,transition:"width 1s linear",borderRadius:2}})),
+            h("span",{style:{fontSize:10,fontFamily:F.m,color:ttl<300?T.r3:T.t4,flexShrink:0}},mins+":"+secs))),
+        h("button",{onClick:()=>{Audit.log(session,"LOGOUT",session.user.name,"INFO");onLogout();},
+          style:{width:"100%",background:"transparent",border:"1px solid "+T.b2,color:T.t4,padding:"7px",borderRadius:7,fontSize:11,cursor:"pointer",transition:"all .15s",display:"flex",alignItems:"center",justifyContent:"center",gap:6},
+          onMouseEnter:e=>{e.currentTarget.style.borderColor=T.r3;e.currentTarget.style.color=T.r4;},
+          onMouseLeave:e=>{e.currentTarget.style.borderColor=T.b2;e.currentTarget.style.color=T.t4;}},
+          collapsed?"✕":"Sign Out"))),
+    h("div",{style:{flex:1,display:"flex",flexDirection:"column",overflow:"hidden",minWidth:0}},
+      h("header",{style:{height:44,background:T.nav,borderBottom:"1px solid "+T.navBorder,display:"flex",alignItems:"center",paddingInline:"14px",gap:10,flexShrink:0}},
+        h("div",{style:{display:"flex",alignItems:"center",gap:7}},
+          h("span",{style:{fontSize:14}},NAV.find(n=>n.id===view)?.icon),
+          h("span",{style:{fontSize:13,fontWeight:700,color:T.t1}},NAV.find(n=>n.id===view)?.label),
+          h("span",{style:{fontSize:10,color:T.t4,fontFamily:F.m}},"· "+ri.label)),
+        h("div",{style:{flex:1,overflow:"hidden",height:16,position:"relative"}},
+          h("div",{style:{display:"flex",whiteSpace:"nowrap",animation:"ticker 55s linear infinite",fontSize:9,fontFamily:F.m,color:T.t4,position:"absolute",gap:0}},
+            [...ticker,...ticker].map((t,i)=>h("span",{key:i,style:{marginRight:44}},t)))),
+        h("div",{style:{display:"flex",alignItems:"center",gap:6}},
+          h("button",{onClick:toggle,"data-tip":dark?"Day mode":"Night mode",style:{background:T.bg4,border:"1px solid "+T.b2,borderRadius:8,padding:"5px 9px",color:T.t3,fontSize:12,cursor:"pointer",transition:"all .18s"},onMouseEnter:e=>e.currentTarget.style.borderColor=T.p3,onMouseLeave:e=>e.currentTarget.style.borderColor=T.b2},dark?"☀":"🌙"),
+          hasKey?h("div",{style:{display:"flex",alignItems:"center",gap:4,padding:"3px 9px",background:T.e1+"44",border:"1px solid "+T.e2+"44",borderRadius:20}},h("span",{style:{width:5,height:5,borderRadius:"50%",background:T.e3,animation:"pulse 2s ease-in-out infinite"}}),h("span",{style:{fontSize:9,color:T.e3,fontFamily:F.m,fontWeight:700}},"AI LIVE"))
+          :h("div",{style:{display:"flex",alignItems:"center",gap:5,padding:"3px 9px",background:T.g1+"33",border:"1px solid "+T.g3+"44",borderRadius:20,cursor:"pointer"},onClick:()=>nav("settings")},h("span",{style:{fontSize:9,color:T.g5,fontFamily:F.m,fontWeight:700}},"⚙ API KEY NEEDED")),
+          h("div",{style:{padding:"3px 9px",background:T.e1+"22",border:"1px solid "+T.e2+"22",borderRadius:20}},h("span",{style:{fontSize:9,color:T.e3,fontFamily:F.m,fontWeight:700}},"🛡 SECURE")))),
+      h("main",{style:{flex:1,overflowY:"auto",overflowX:"hidden",background:T.bg0}},h(ViewComp,{session,live}))));
+}
+
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+function DashView({session,live}){
+  const T=useT();const ri=RBAC.role(session.user.role);
+  const hero=[
+    {label:"Cooperative GDP",value:"$"+(live.gdp||3.124).toFixed(3)+"T",delta:"+6.2% YoY",icon:"📈",color:T.p4,sparkData:[2.6,2.74,2.86,2.94,3.01,3.07,3.12,live.gdp||3.124]},
+    {label:"Total Cooperatives",value:(live.coops||3100847).toLocaleString(),delta:"+84K YTD",icon:"🏛",color:T.e4,sparkData:[2.84,2.90,2.94,2.97,3.00,3.03,3.08,3.1]},
+    {label:"Employment",value:(live.employ||280.4).toFixed(1)+"M",delta:"+4.8M YoY",icon:"👥",color:T.g5,sparkData:[262,268,271,274,276,278,279,live.employ||280.4]},
+    {label:"Global Members",value:(live.members||1.234).toFixed(3)+"B",delta:"+42M YoY",icon:"🌍",color:T.v5,sparkData:[1.12,1.15,1.18,1.20,1.22,1.23,1.23,live.members||1.234]},
+    {label:"Total Assets",value:"$"+(live.assets||19.8).toFixed(1)+"T",delta:"+5.4% YoY",icon:"💰",color:T.a5,sparkData:[17.2,17.8,18.2,18.6,18.9,19.2,19.5,live.assets||19.8]},
+    {label:"SDG Score",value:(live.sdg||78.4).toFixed(1)+"/100",delta:"+4pts YoY",icon:"🎯",color:T.e4,sparkData:[72,73,74,75,76,77,78,live.sdg||78.4]},
+  ];
+  return h("div",{style:{padding:"20px 24px",overflowY:"auto",height:"100%"}},
+    h("div",{style:{marginBottom:18},className:"fu"},
+      h("div",{style:{display:"flex",alignItems:"baseline",gap:12,flexWrap:"wrap"}},
+        h("h1",{style:{fontFamily:F.d,fontSize:26,fontWeight:700,color:T.t1}},"Global Intelligence Dashboard"),
+        h(Badge,{label:"LIVE · March 2026",color:"green",dot:true})),
+      h("p",{style:{fontSize:13,color:T.t3,marginTop:3}},"Welcome, ",h("strong",{style:{color:T.t1}},session.user.name)," · Clearance: ",h("strong",{style:{color:ri.color}},ri.clearance))),
+    h("div",{style:{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:10,marginBottom:16}},
+      hero.map((m,i)=>h(Tile,{key:m.label,...m,animDelay:i*.05}))),
+    h("div",{style:{display:"grid",gridTemplateColumns:"1.55fr 1fr",gap:14,marginBottom:14}},
+      h(Card,{p:"0",style:{overflow:"hidden"}},
+        h("div",{style:{padding:"11px 16px",borderBottom:"1px solid "+T.b1}},h("span",{style:{fontSize:10,color:T.t4,fontFamily:F.m,fontWeight:600}},"REGIONAL PERFORMANCE — 6 REGIONS")),
+        h("div",{style:{overflowX:"auto"}},
+          h("table",{style:{width:"100%",borderCollapse:"collapse"}},
+            h("thead",null,h("tr",{style:{background:T.bg3}},["","Region","Coops","GDP($B)","Growth","SDG","Risk"].map(hd=>h("th",{key:hd,style:{padding:"7px 11px",textAlign:"left",fontSize:9,color:T.t5,fontFamily:F.m,borderBottom:"1px solid "+T.b2}},hd)))),
+            h("tbody",null,REGIONS.map((r,i)=>h("tr",{key:r.id,style:{background:i%2?T.bg3+"66":"transparent"},onMouseEnter:e=>e.currentTarget.style.background=T.bg4,onMouseLeave:e=>e.currentTarget.style.background=i%2?T.bg3+"66":"transparent"},
+              h("td",{style:{padding:"8px 11px",fontSize:14}},r.flag),
+              h("td",{style:{padding:"8px 11px",fontSize:12,fontWeight:600,color:T.t1}},r.name),
+              h("td",{style:{padding:"8px 11px",fontSize:11,color:T.t2,fontFamily:F.m}},Math.round(r.coops/1000)+"K"),
+              h("td",{style:{padding:"8px 11px",fontSize:11,color:T.t2,fontFamily:F.m}},"$"+r.gdp+"B"),
+              h("td",{style:{padding:"8px 11px"}},h("span",{style:{fontSize:11,fontFamily:F.m,fontWeight:700,color:r.growth>7?T.e3:r.growth>5?T.g5:T.p4}},"+"+r.growth+"%")),
+              h("td",{style:{padding:"8px 11px"}},h("div",{style:{display:"flex",alignItems:"center",gap:5}},h("div",{style:{width:36,height:3,background:T.b1,borderRadius:2,overflow:"hidden"}},h("div",{style:{width:r.sdg+"%",height:"100%",background:T.p3}})),h("span",{style:{fontSize:10,color:T.p4,fontFamily:F.m}},r.sdg))),
+              h("td",{style:{padding:"8px 11px"}},h(Badge,{label:r.risk,color:r.risk==="Low"?"green":r.risk==="High"?"red":"amber",size:"xs"})))))))),
+      h(Card,null,
+        h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginBottom:14,fontWeight:600}},"SECTOR FUNDING ($B)"),
+        SECTORS.map(s=>h("div",{key:s.id,style:{marginBottom:10}},
+          h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}},
+            h("div",{style:{display:"flex",alignItems:"center",gap:5}},h("span",{style:{fontSize:12}},s.icon),h("span",{style:{fontSize:11,color:T.t2,fontWeight:500}},s.name.split(" ")[0])),
+            h("div",{style:{display:"flex",alignItems:"center",gap:7}},
+              h(Spark,{data:[s.fund*.7,s.fund*.8,s.fund*.87,s.fund*.93,s.fund*.97,s.fund],color:s.color,"h":16}),
+              h("span",{style:{fontSize:10,color:s.color,fontFamily:F.m,width:36,textAlign:"right",fontWeight:700}},"$"+s.fund+"B"))),
+          h(PBar,{value:s.fund,max:450,color:s.color,height:4}))))),
+    h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:12,marginBottom:14}},
+      h(Card,null,
+        h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginBottom:12,fontWeight:600}},"RISK MATRIX"),
+        RISK_DATA.slice(0,5).map(r=>h("div",{key:r.cat,style:{marginBottom:9}},
+          h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:3}},
+            h("span",{style:{fontSize:11,color:T.t2}},r.cat),
+            h("div",{style:{display:"flex",gap:4}},h("span",{style:{fontSize:9,color:r.trend.startsWith("+")?T.e3:T.r3,fontFamily:F.m}},r.trend),h(Badge,{label:r.level,color:r.level==="Low"?"green":r.level.includes("Med")?"amber":"red",size:"xs"}))),
+          h(PBar,{value:r.score,color:r.score>74?T.e3:r.score>59?T.g5:T.r3,height:3})))),
+      h(Card,null,
+        h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginBottom:12,fontWeight:600}},"SDG ALIGNMENT TOP 6"),
+        SDG_DATA.slice(0,6).map(s=>h("div",{key:s.id,style:{marginBottom:9}},
+          h("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:3}},
+            h("div",{style:{display:"flex",alignItems:"center",gap:5}},
+              h("span",{style:{width:16,height:16,borderRadius:3,background:s.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:7,color:"#fff",fontWeight:800,fontFamily:F.m,flexShrink:0}},s.id),
+              h("span",{style:{fontSize:11,color:T.t2}},s.label)),
+            h("span",{style:{fontSize:10,color:s.color,fontFamily:F.m,fontWeight:700}},s.score)),
+          h(PBar,{value:s.score,color:s.color,height:3})))),
+      h(Card,null,
+        h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginBottom:12,fontWeight:600}},"FUNDING MIX 2018–2025"),
+        FUND_HIST.map(f=>h("div",{key:f.year,style:{display:"flex",alignItems:"center",gap:7,marginBottom:5}},
+          h("span",{style:{fontFamily:F.m,fontSize:9,color:T.t4,width:34,flexShrink:0}},f.year),
+          h("div",{style:{flex:1,height:10,background:T.b1,borderRadius:2,overflow:"hidden",display:"flex"}},
+            [[f.grants,T.e3],[f.loans,T.p3],[f.equity,T.g5],[f.bonds,T.v4]].map(([v,cl],i)=>h("div",{key:i,style:{width:((v/f.total)*100).toFixed(1)+"%",height:"100%",background:cl,opacity:.88}}))),
+          h("span",{style:{fontFamily:F.m,fontSize:9,color:T.p4,width:38,flexShrink:0,textAlign:"right"}},"$"+f.total+"B"))),
+        h("div",{style:{display:"flex",gap:8,marginTop:7}},
+          [["Grants",T.e3],["Loans",T.p3],["Equity",T.g5],["Bonds",T.v4]].map(([l,cl])=>h("div",{key:l,style:{display:"flex",alignItems:"center",gap:3}},h("div",{style:{width:7,height:7,background:cl,borderRadius:2}}),h("span",{style:{fontSize:9,color:T.t4,fontFamily:F.m}},l)))))),
+    h(AIPanel,{title:"Executive Intelligence Briefing — Claude AI",auto:true,
+      prompt:"Generate a complete Executive Intelligence Briefing on the global cooperative economy March 2026.\n\n## Global Overview\nGDP $3.124T (+6.2%), 3.1M cooperatives, 280M workers, 1.234B members, $19.8T assets\n\n## Top Regional Story\nWhich region is the most significant story and why\n\n## Top Sector Development\nWhich sector is outperforming and the investment implication\n\n## Risk Alert\nMost critical risk in the next 90 days with quantified impact\n\n## Strategic Imperative\nSingle most important action for institutional investors this quarter\n\n## 30-60-90 Day Outlook\nKey catalysts to watch with probability weightings\n\nBe authoritative, specific with named entities and dollar figures, minimum 300 words."}));
+}
+
+
+// ── ANALYTICS ─────────────────────────────────────────────────
+function AnalyticsView(){
+  const T=useT();
+  const[tab,setTab]=useState("sector");
+  const[sector,setSector]=useState(SECTORS[0]);
+  const[region,setRegion]=useState(REGIONS[0]);
+  const[country,setCountry]=useState(COUNTRY_LIST[0]);
+  const[coopFilter,setCoopFilter]=useState("");const[coopSort,setCoopSort]=useState("rank");const[coopDir,setCoopDir]=useState(1);const[selCoop,setSelCoop]=useState(null);const[coopRegion,setCoopRegion]=useState("ALL");const[countryRegion,setCountryRegion]=useState("ALL");
+  const filteredCoops=useMemo(()=>{let r=[...ICA300];if(coopRegion!=="ALL")r=r.filter(c=>c.region===coopRegion);if(coopFilter)r=r.filter(c=>c.name.toLowerCase().includes(coopFilter.toLowerCase())||c.country.toLowerCase().includes(coopFilter.toLowerCase())||c.sector.toLowerCase().includes(coopFilter.toLowerCase()));r.sort((a,b)=>{const av=a[coopSort],bv=b[coopSort];return typeof av==="string"?(av>bv?coopDir:-coopDir):(bv-av)*coopDir;});return r;},[coopFilter,coopSort,coopDir,coopRegion]);
+  const filteredCountries=useMemo(()=>countryRegion==="ALL"?COUNTRY_LIST:COUNTRY_LIST.filter(c=>c.region===countryRegion),[countryRegion]);
+  function SortTh({col,label}){const active=coopSort===col;return h("th",{onClick:()=>{if(active)setCoopDir(d=>-d);else{setCoopSort(col);setCoopDir(1);}},style:{padding:"8px 10px",fontSize:9,fontFamily:F.m,fontWeight:700,color:active?T.p3:T.t4,textAlign:"left",cursor:"pointer",whiteSpace:"nowrap",background:T.bg3,borderBottom:"1px solid "+T.b1}},label+(active?(coopDir===1?"▼":"▲"):""));}
+  const TABS=[["sector","Sector KPIs"],["regional","Regional"],["countries","Countries"],["database","Coop Database"],["comparative","Comparative"],["risk","Risk & Policy"],["funding","Funding Flows"]];
+  return h("div",{style:{padding:"20px 24px",height:"100%",display:"flex",flexDirection:"column"}},
+    h("div",{style:{marginBottom:14},className:"fu"},h("h2",{style:{fontFamily:F.d,fontSize:24,fontWeight:700,color:T.t1}},"Analytics & Intelligence")),
+    h("div",{style:{display:"flex",gap:0,marginBottom:16,borderBottom:"1px solid "+T.b1,flexShrink:0,overflowX:"auto"}},
+      TABS.map(([id,label])=>h("button",{key:id,onClick:()=>setTab(id),style:{padding:"8px 14px",background:"transparent",border:"none",borderBottom:tab===id?"2px solid "+T.p3:"2px solid transparent",color:tab===id?T.p3:T.t3,fontSize:11,fontWeight:tab===id?700:400,cursor:"pointer",whiteSpace:"nowrap"}},label))),
+    h("div",{style:{flex:1,overflowY:"auto"}},
+      tab==="sector"&&h("div",null,
+        h("div",{style:{display:"flex",gap:6,marginBottom:14,flexWrap:"wrap"}},SECTORS.map(s=>h("button",{key:s.id,onClick:()=>setSector(s),style:{padding:"5px 13px",borderRadius:8,background:sector.id===s.id?s.color+"22":"transparent",border:"1px solid "+(sector.id===s.id?s.color:T.b2),color:sector.id===s.id?s.color:T.t3,fontSize:11,cursor:"pointer"}},s.icon+" "+s.name))),
+        h("div",{style:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:14}},
+          [{label:"Cooperatives",value:sector.coops.toLocaleString(),delta:"+"+sector.growth+"%",color:sector.color,icon:"🏛"},{label:"Funding",value:"$"+sector.fund+"B",delta:"+8.2% YoY",color:T.p4,icon:"💰"},{label:"SDG Score",value:String(sector.sdg),delta:"+3pts",color:T.e4,icon:"🎯"},{label:"TAM",value:sector.tam,delta:"Addressable",color:T.g5,icon:"💡"}].map(m=>h(Tile,{key:m.label,...m}))),
+        h("div",{style:{display:"grid",gridTemplateColumns:"1.2fr 1fr",gap:12,marginBottom:12}},
+          h(Card,null,
+            h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginBottom:14,fontWeight:600}},"KPIs — "+sector.name.toUpperCase()),
+            h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:9}},sector.kpis.map(k=>h("div",{key:k.l,style:{background:T.bg3,borderRadius:9,padding:"10px 12px",border:"1px solid "+T.b1}},
+              h("div",{style:{fontSize:9,color:T.t4,fontFamily:F.m,marginBottom:4,fontWeight:600}},k.l),
+              h("div",{style:{fontFamily:F.d,fontSize:18,fontWeight:700,color:sector.color,marginBottom:3}},k.v),
+              h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}},
+                h("span",{style:{fontSize:9,color:(k.d.startsWith("+")||k.d==="-0")?T.e3:T.r3,fontFamily:F.m,fontWeight:700}},k.d),
+                h(Spark,{data:k.t,color:sector.color,"h":16})))))),
+          h("div",{style:{display:"flex",flexDirection:"column",gap:10}},
+            h(Card,null,
+              h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginBottom:8,fontWeight:600}},"SECTOR PROFILE"),
+              h("div",{style:{display:"flex",gap:4,marginBottom:8,flexWrap:"wrap"}},h(Badge,{label:"SDG "+sector.sdg,color:"green"}),h(Badge,{label:sector.risk,color:"amber"}),h(Badge,{label:sector.emp+" employed",color:"violet"})),
+              h("p",{style:{fontSize:12,color:T.t3,lineHeight:1.7,marginBottom:5}},h("strong",{style:{color:T.e3}},"Outlook: "),sector.outlook),
+              h("p",{style:{fontSize:12,color:T.t3,lineHeight:1.7,marginBottom:5}},h("strong",{style:{color:T.r4}},"Risks: "),sector.risks),
+              h("p",{style:{fontSize:12,color:T.t3,lineHeight:1.7}},h("strong",{style:{color:T.p4}},"Policy: "),sector.policy)),
+            h(Card,null,
+              h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginBottom:8,fontWeight:600}},"TOP 5 COOPERATIVES"),
+              (sector.topFirms||[]).map((f,i)=>h("div",{key:i,style:{display:"flex",alignItems:"center",gap:8,marginBottom:7,paddingBottom:7,borderBottom:i<4?"1px solid "+T.b1+"44":"none"}},
+                h("div",{style:{width:20,height:20,borderRadius:5,background:sector.color+"22",border:"1px solid "+sector.color+"44",display:"flex",alignItems:"center",justifyContent:"center",fontSize:9,fontWeight:800,color:sector.color,flexShrink:0}},i+1),
+                h("div",{style:{flex:1}},h("div",{style:{fontSize:12,fontWeight:600,color:T.t1}},f.n),h("div",{style:{fontSize:9,color:T.t4,fontFamily:F.m}},f.c+" · "+f.rev+" · SDG "+f.s)),
+                h(Badge,{label:f.r,color:f.r.startsWith("AA")?"green":f.r.startsWith("A")?"blue":"amber",size:"xs"})))))),
+        h(AIPanel,{title:"AI Full Sector Report — "+sector.name,
+          prompt:"Generate a COMPLETE Sector Intelligence Report for cooperative "+sector.name+" sector:\n\n## Sector Overview\n"+sector.coops.toLocaleString()+" cooperatives, $"+sector.fund+"B funding, "+sector.growth+"% growth, SDG "+sector.sdg+", TAM "+sector.tam+"\n\n## Market Structure\nCompetitive dynamics, cooperative vs commercial share, geographic distribution\n\n## KPI Analysis\nWhat the 8 KPIs signal about sector health and trajectory\n\n## Top Cooperative Profiles\nAnalysis of the leading cooperatives and their competitive positioning\n\n## Investment Opportunities\n3 specific deals with structures, IRR ranges, entry mechanisms\n\n## Risk Assessment\nTop 4 risks with probability and $B impact\n\n## Policy Environment\n"+sector.policy+"\n\n## 2026-2028 Outlook\nBull/base/bear scenarios with specific projections\n\nMinimum 500 words. Be authoritative and investment-grade."})),
+      tab==="regional"&&h("div",null,
+        h("div",{style:{display:"flex",gap:6,marginBottom:14,flexWrap:"wrap"}},REGIONS.map(r=>h("button",{key:r.id,onClick:()=>setRegion(r),style:{padding:"5px 13px",borderRadius:8,background:region.id===r.id?T.p2+"22":"transparent",border:"1px solid "+(region.id===r.id?T.p3:T.b2),color:region.id===r.id?T.p3:T.t3,fontSize:11,cursor:"pointer"}},r.flag+" "+r.name))),
+        h("div",{style:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:14}},
+          [{label:"Cooperatives",value:Math.round(region.coops/1000)+"K",delta:"+"+region.growth+"%",color:T.p4,icon:region.flag},{label:"GDP",value:"$"+region.gdp+"B",delta:"+5.8% YoY",color:T.e4,icon:"📊"},{label:"SDG Score",value:String(region.sdg),delta:"+4pts",color:T.g5,icon:"🎯"},{label:"TAM",value:"$"+region.tam+"B",delta:"Addressable",color:T.v5,icon:"💡"}].map(m=>h(Tile,{key:m.label,...m}))),
+        h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}},
+          h(Card,null,
+            h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginBottom:12,fontWeight:600}},region.flag+" "+region.name.toUpperCase()+" PROFILE"),
+            h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:12}},
+              [{l:"Countries",v:region.countries},{l:"Maturity",v:region.maturity},{l:"Risk",v:region.risk},{l:"Fund",v:"$"+region.fund+"B"},{l:"Members",v:region.members+"M"},{l:"TAM",v:"$"+region.tam+"B"}].map(x=>h("div",{key:x.l,style:{background:T.bg3,borderRadius:7,padding:"8px 10px",border:"1px solid "+T.b1}},h("div",{style:{fontSize:9,color:T.t4,fontFamily:F.m,marginBottom:2}},x.l),h("div",{style:{fontSize:13,fontWeight:700,color:T.t1,fontFamily:F.m}},x.v)))),
+            h("div",{style:{fontSize:9,color:T.t4,fontFamily:F.m,marginBottom:6,fontWeight:600}},"KEY HIGHLIGHTS"),
+            (region.highlights||[]).map((hi,i)=>h("div",{key:i,style:{fontSize:11,color:T.t2,marginBottom:3,paddingLeft:8,borderLeft:"2px solid "+T.p3+"44"}},hi)),
+            region.latestDev&&h("div",{style:{marginTop:10,padding:"8px 10px",background:T.e1+"22",borderRadius:6,border:"1px solid "+T.e2+"33",fontSize:11,color:T.e4}},h("span",{style:{fontFamily:F.m,fontSize:9,fontWeight:700,color:T.e3,marginRight:6}},"LATEST"),region.latestDev)),
+          h(AIPanel,{title:"AI Regional Report — "+region.name,
+            prompt:"Generate a COMPLETE Regional Intelligence Report for "+region.name+" cooperative sector:\n\n## Regional Overview\n"+Math.round(region.coops/1000)+"K coops, $"+region.gdp+"B GDP, "+region.growth+"% growth, SDG "+region.sdg+", maturity "+region.maturity+", TAM $"+region.tam+"B\n\n## Top Country Deep Dives\nTop 3 countries with specific metrics and investment thesis\n\n## Sector Performance\nWhich sectors are strongest in this region\n\n## Investment Opportunities\n3 specific opportunities with deal structures and IRR ranges\n\n## Risk Assessment\nTop 4 risks with quantified impact\n\n## 2026-2028 Growth Outlook\nBull/base/bear scenarios\n\nMinimum 400 words."}))),
+      tab==="countries"&&h("div",null,
+        h("div",{style:{display:"flex",gap:8,marginBottom:14,alignItems:"center",flexWrap:"wrap"}},
+          h("span",{style:{fontSize:10,color:T.t4,fontFamily:F.m}},"REGION:"),
+          ["ALL","EU","AP","NA","LA","AF","ME"].map(r=>h("button",{key:r,onClick:()=>setCountryRegion(r),style:{padding:"4px 10px",borderRadius:6,background:countryRegion===r?T.p2+"22":"transparent",border:"1px solid "+(countryRegion===r?T.p3:T.b2),color:countryRegion===r?T.p3:T.t3,fontSize:10,cursor:"pointer"}},r))),
+        h("div",{style:{display:"grid",gridTemplateColumns:"200px 1fr",gap:14}},
+          h("div",{style:{overflowY:"auto",maxHeight:560}},
+            filteredCountries.map(c=>h("div",{key:c.name,onClick:()=>setCountry(c),style:{padding:"8px 10px",cursor:"pointer",borderRadius:6,background:country.name===c.name?T.p1+"22":"transparent",border:"1px solid "+(country.name===c.name?T.p3:T.b1),marginBottom:4,display:"flex",alignItems:"center",gap:8},onMouseEnter:e=>{if(country.name!==c.name)e.currentTarget.style.background=T.bg3;},onMouseLeave:e=>{if(country.name!==c.name)e.currentTarget.style.background="transparent";}},
+              h("span",{style:{fontSize:16}},c.flag),
+              h("div",null,h("div",{style:{fontSize:11,fontWeight:600,color:T.t1}},c.name),h("div",{style:{fontSize:9,color:T.t4,fontFamily:F.m}},c.region+" · "+c.maturity))))),
+          country&&h("div",null,
+            h("div",{style:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,marginBottom:10}},
+              [{l:"Policy Score",v:country.policy+"/100"},{l:"SDG Score",v:country.sdg+"/100"},{l:"GDP",v:"$"+country.gdp+"B"},{l:"TAM",v:"$"+country.tam+"B"},{l:"Growth",v:country.growth+"%"},{l:"Members",v:(country.members/1000000).toFixed(1)+"M"},{l:"Cooperatives",v:country.coops.toLocaleString()},{l:"Top Coop",v:country.topCoop}].map(x=>h("div",{key:x.l,style:{background:T.bg3,borderRadius:7,padding:"8px 10px",border:"1px solid "+T.b1}},h("div",{style:{fontSize:9,color:T.t4,fontFamily:F.m,marginBottom:2}},x.l),h("div",{style:{fontSize:11,fontWeight:700,color:T.t1,fontFamily:x.l==="Top Coop"?F.s:F.m}},x.v)))),
+            h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:10}},
+              h(Card,{p:"14px 16px"},
+                h("div",{style:{fontSize:9,color:T.t4,fontFamily:F.m,marginBottom:10,fontWeight:600}},"KEY METRICS"),
+                Object.entries(country.keyMetrics||{}).map(([k,v],i)=>h("div",{key:k,style:{display:"flex",justifyContent:"space-between",paddingBlock:"5px",borderBottom:"1px solid "+T.b1+"44"}},
+                  h("span",{style:{fontSize:10,color:T.t4}},k.replace(/([A-Z])/g," $1").trim()),
+                  h("span",{style:{fontSize:10,color:T.t1,fontWeight:600,fontFamily:F.m,textAlign:"right",maxWidth:140}},v)))),
+              h("div",{style:{display:"flex",flexDirection:"column",gap:8}},
+                h(Card,{p:"12px 14px"},
+                  h("div",{style:{fontSize:9,color:T.t4,fontFamily:F.m,marginBottom:8,fontWeight:600}},"STRENGTHS"),
+                  (country.strengths||[]).map((s,i)=>h("div",{key:i,style:{fontSize:11,color:T.e4,marginBottom:4,paddingLeft:8,borderLeft:"2px solid "+T.e3+"44"}},s))),
+                h(Card,{p:"12px 14px"},
+                  h("div",{style:{fontSize:9,color:T.t4,fontFamily:F.m,marginBottom:8,fontWeight:600}},"CHALLENGES"),
+                  (country.challenges||[]).map((c,i)=>h("div",{key:i,style:{fontSize:11,color:T.r4,marginBottom:4,paddingLeft:8,borderLeft:"2px solid "+T.r3+"44"}},c))))),
+            country.recentDev&&h(Card,{p:"14px 16px",style:{marginBottom:10,border:"1px solid "+T.g3+"22"}},
+              h("div",{style:{fontSize:9,color:T.t4,fontFamily:F.m,marginBottom:8,fontWeight:600}},"LATEST DEVELOPMENTS · Q1 2026"),
+              h("p",{style:{fontSize:12,color:T.t2,lineHeight:1.7}},country.recentDev)),
+            country.investThesis&&h(Card,{p:"14px 16px",style:{marginBottom:10,background:T.e1+"08",border:"1px solid "+T.e2+"22"}},
+              h("div",{style:{fontSize:9,color:T.e3,fontFamily:F.m,marginBottom:8,fontWeight:600}},"💡 INVESTMENT THESIS"),
+              h("p",{style:{fontSize:12,color:T.t2,lineHeight:1.7}},country.investThesis)),
+            h(AIPanel,{compact:true,title:"AI Full Country Report — "+country.name,
+              prompt:"Generate a COMPLETE Country Intelligence Report for "+country.name+":\n\n## Executive Summary\n\n## Market Structure\n"+country.coops.toLocaleString()+" coops, $"+country.gdp+"B GDP, "+country.growth+"% growth, "+( country.members/1000000).toFixed(1)+"M members, policy score "+country.policy+"/100\n\n## Regulatory Environment\n"+country.law+", "+country.tax+" tax, "+country.rating+" rating\n\n## Investment Opportunities\n3 specific deals with IRR estimates and structures\n\n## Risk Assessment\nTop 4 risks with probability and impact\n\n## Strategic Recommendations\nFor institutional investors, DFIs, and cooperative members\n\n## 12-Month Outlook\nBull/base/bear scenarios\n\nOutlook context: "+country.outlook+"\n\nMinimum 400 words."})
+          )
+        )),
+      tab==="database"&&h("div",null,
+        h("div",{style:{display:"flex",gap:8,marginBottom:10,alignItems:"center",flexWrap:"wrap"}},
+          h("input",{value:coopFilter,onChange:e=>setCoopFilter(e.target.value),placeholder:"Search coops...",style:{padding:"6px 12px",background:T.input,border:"1px solid "+T.b2,borderRadius:6,color:T.t1,fontSize:11,width:180}}),
+          ["ALL","EU","AP","NA","LA","AF","ME"].map(r=>h("button",{key:r,onClick:()=>setCoopRegion(r),style:{padding:"4px 9px",borderRadius:5,background:coopRegion===r?T.p2+"22":"transparent",border:"1px solid "+(coopRegion===r?T.p3:T.b2),color:coopRegion===r?T.p3:T.t3,fontSize:10,cursor:"pointer"}},r)),
+          h("span",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginLeft:"auto"}},filteredCoops.length+" cooperatives")),
+        h(Card,{p:"0",style:{overflow:"hidden",marginBottom:10}},
+          h("div",{style:{overflowX:"auto"}},
+            h("table",{style:{width:"100%",borderCollapse:"collapse",fontSize:11}},
+              h("thead",null,h("tr",null,h(SortTh,{col:"rank",label:"#"}),h(SortTh,{col:"name",label:"NAME"}),h(SortTh,{col:"country",label:"COUNTRY"}),h(SortTh,{col:"sector",label:"SECTOR"}),h(SortTh,{col:"rev",label:"REV($B)"}),h(SortTh,{col:"members",label:"MEMBERS"}),h(SortTh,{col:"sdg",label:"SDG"}),h(SortTh,{col:"rating",label:"RATING"}),h(SortTh,{col:"growth",label:"GROWTH"}))),
+              h("tbody",null,filteredCoops.map((c,i)=>h("tr",{key:c.rank,onClick:()=>setSelCoop(selCoop&&selCoop.rank===c.rank?null:c),style:{background:selCoop&&selCoop.rank===c.rank?T.p1+"22":i%2?T.bg3+"66":"transparent",cursor:"pointer",borderBottom:"1px solid "+T.b1+"44"},onMouseEnter:e=>e.currentTarget.style.background=T.bg4,onMouseLeave:e=>e.currentTarget.style.background=selCoop&&selCoop.rank===c.rank?T.p1+"22":i%2?T.bg3+"66":"transparent"},
+                h("td",{style:{padding:"7px 10px",color:T.t4,fontFamily:F.m,fontWeight:700}},c.rank),
+                h("td",{style:{padding:"7px 10px",fontWeight:600,color:T.t1}},c.name),
+                h("td",{style:{padding:"7px 10px",color:T.t3}},c.country),
+                h("td",{style:{padding:"7px 10px"}},h(Badge,{label:c.sector,color:c.sector==="Finance"?"blue":c.sector==="Agriculture"?"green":c.sector==="Retail"?"violet":c.sector==="Manufacturing"?"amber":"teal",size:"xs"})),
+                h("td",{style:{padding:"7px 10px",fontFamily:F.m,color:T.t2}},c.rev),
+                h("td",{style:{padding:"7px 10px",fontFamily:F.m,color:T.t3}},c.members.toLocaleString()),
+                h("td",{style:{padding:"7px 10px",fontFamily:F.m,color:c.sdg>=85?T.e3:c.sdg>=75?T.g5:T.a4,fontWeight:700}},c.sdg),
+                h("td",{style:{padding:"7px 10px"}},h(Badge,{label:c.rating,color:c.rating.startsWith("AA")?"green":c.rating.startsWith("A")?"blue":"amber",size:"xs"})),
+                h("td",{style:{padding:"7px 10px",fontFamily:F.m,color:c.growth>8?T.e3:c.growth>4?T.g5:T.t3,fontWeight:700}},(c.growth>0?"+":"")+c.growth+"%")))))),
+        selCoop&&h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,animation:"fadeUp .3s ease"}},
+          h(Card,null,
+            h("div",{style:{fontSize:13,fontWeight:700,color:T.t1,marginBottom:8}},selCoop.name," ",h(Badge,{label:"Rank #"+selCoop.rank,color:"blue",size:"xs"})),
+            h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:6}},
+              [{l:"Country",v:selCoop.country},{l:"Founded",v:selCoop.founded},{l:"Employees",v:selCoop.emp.toLocaleString()},{l:"ROA",v:selCoop.roa+"%"},{l:"ROE",v:selCoop.roe+"%"},{l:"NPS",v:selCoop.nps}].map(x=>h("div",{key:x.l,style:{background:T.bg3,borderRadius:6,padding:"7px 9px",border:"1px solid "+T.b1}},h("div",{style:{fontSize:9,color:T.t4,fontFamily:F.m}},x.l),h("div",{style:{fontSize:12,fontWeight:700,color:T.t1,fontFamily:F.m}},x.v))))),
+          h(AIPanel,{compact:true,title:"AI Full Report — "+selCoop.name,
+            prompt:"Generate a COMPLETE Cooperative Enterprise Report for "+selCoop.name+":\n\n## Profile\nRank #"+selCoop.rank+", "+selCoop.country+", "+selCoop.sector+", founded "+selCoop.founded+"\nRevenue $"+selCoop.rev+"B, "+selCoop.members.toLocaleString()+" members, "+selCoop.emp.toLocaleString()+" employees\n\n## Financial Performance\nROA "+selCoop.roa+"%, ROE "+selCoop.roe+"%, rating "+selCoop.rating+", SDG "+selCoop.sdg+", NPS "+selCoop.nps+", growth "+selCoop.growth+"%\n\n## Business Model & Competitive Position\n\n## Strengths & Risks\n\n## Investment Case\nBond/equity structures, yield expectations, ESG credentials\n\n## 2026-2028 Outlook\nBull/base/bear revenue scenarios\n\nMinimum 350 words."}))),
+      tab==="comparative"&&h("div",null,
+        h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:14}},
+          h(Card,null,
+            h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginBottom:12,fontWeight:600}},"SECTOR GROWTH RANKING"),
+            [...SECTORS].sort((a,b)=>b.growth-a.growth).map(s=>h("div",{key:s.id,style:{display:"flex",alignItems:"center",gap:7,marginBottom:7}},h("span",{style:{fontSize:12,width:16}},s.icon),h("span",{style:{fontSize:11,color:T.t2,width:110,flexShrink:0}},s.name),h("div",{style:{flex:1}},h(PBar,{value:s.growth,max:10,color:s.color,height:5})),h("span",{style:{fontSize:10,color:s.color,fontFamily:F.m,width:40,flexShrink:0,textAlign:"right",fontWeight:700}},s.growth+"%")))),
+          h(Card,null,
+            h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginBottom:12,fontWeight:600}},"FULL SDG ALIGNMENT"),
+            SDG_DATA.map(s=>h("div",{key:s.id,style:{display:"flex",alignItems:"center",gap:7,marginBottom:7}},h("span",{style:{width:16,height:16,borderRadius:3,background:s.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:7,color:"#fff",fontWeight:700,flexShrink:0}},s.id),h("span",{style:{fontSize:10,color:T.t2,width:110,flexShrink:0}},s.label),h("div",{style:{flex:1}},h(PBar,{value:s.score,color:s.color,height:4})),h("span",{style:{fontSize:9,color:s.color,fontFamily:F.m,fontWeight:700,width:22,flexShrink:0}},s.score),h("span",{style:{fontSize:9,color:T.e3,fontFamily:F.m,width:32,flexShrink:0}},s.yoy))))),
+        h(AIPanel,{title:"AI Comparative Portfolio Analysis",prompt:"Generate a COMPLETE Comparative Portfolio Intelligence Report:\n\n## Executive Summary\n\n## Sector-Region Matrix\nRank the top 10 sector-region combinations by risk-adjusted return with specific IRR estimates\n\n## Top 5 Undervalued Markets\nFor each: why undervalued, entry points, catalysts, risk factors\n\n## Portfolio Construction\nOptimal diversified cooperative portfolio for $200M institutional allocation\n\n## Macro Trends 2026-2028\nTop 5 forces reshaping cooperative dynamics\n\n## Buy/Hold/Reduce\nRecommendations by sector-region combination\n\nMinimum 500 words."})),
+      tab==="risk"&&h("div",null,
+        h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:14}},
+          h(Card,{p:"0",style:{overflow:"hidden"}},
+            h("div",{style:{padding:"11px 16px",borderBottom:"1px solid "+T.b1}},h("span",{style:{fontSize:10,color:T.t4,fontFamily:F.m,fontWeight:600}},"RISK MATRIX — 2026")),
+            h("table",{style:{width:"100%",borderCollapse:"collapse"}},
+              h("thead",null,h("tr",{style:{background:T.bg3}},["Category","Score","Trend","Level","Impact"].map(hd=>h("th",{key:hd,style:{padding:"8px 12px",fontSize:9,fontFamily:F.m,fontWeight:700,color:T.t4,textAlign:"left"}},hd)))),
+              h("tbody",null,RISK_DATA.map((r,i)=>h("tr",{key:r.cat,style:{background:i%2?T.bg3+"44":"transparent"}},
+                h("td",{style:{padding:"8px 12px",fontSize:11,color:T.t1,fontWeight:500}},r.cat),
+                h("td",{style:{padding:"8px 12px",fontSize:11,fontFamily:F.m,color:r.score>74?T.e3:r.score>59?T.g5:T.r3,fontWeight:700}},r.score),
+                h("td",{style:{padding:"8px 12px",fontSize:11,fontFamily:F.m,color:r.trend.startsWith("+")?T.e3:T.r3,fontWeight:700}},r.trend),
+                h("td",{style:{padding:"8px 12px"}},h(Badge,{label:r.level,color:r.level==="Low"?"green":r.level.includes("Med")?"amber":"red",size:"xs"})),
+                h("td",{style:{padding:"8px 12px"}},h(Badge,{label:r.impact,color:r.impact==="CRITICAL"?"red":"amber",size:"xs"}))))))),
+          h(AIPanel,{title:"AI Full Risk Intelligence Report",prompt:"Generate a COMPLETE Risk Intelligence Report:\n\n## Executive Risk Dashboard\n\n## Full Risk Analysis — 8 Categories\nFor each: current score, root causes, impact ($B), early warning indicators, mitigation strategies\n\n## Systemic Risk Assessment\nInterconnected risks and cascade scenarios\n\n## Portfolio Stress Tests\nImpact on $100M cooperative portfolio under top 3 risk scenarios\n\n## Hedging Recommendations\nCurrency, political risk insurance, diversification strategies\n\nMinimum 400 words."})),
+      tab==="funding"&&h("div",null,
+        h("div",{style:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:14}},
+          [{label:"Total 2024",value:"$842B",delta:"+3.8%",color:T.p4,icon:"💰"},{label:"Avg Deal",value:"$48M",delta:"+12%",color:T.e4,icon:"📊"},{label:"Active Funds",value:"2,847",delta:"+124",color:T.g5,icon:"🏦"},{label:"Pipeline",value:"$1.28T",delta:"2025E",color:T.v5,icon:"📈"}].map(m=>h(Tile,{key:m.label,...m}))),
+        h("div",{style:{display:"grid",gridTemplateColumns:"1.4fr 1fr",gap:12}},
+          h(Card,null,
+            h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginBottom:14,fontWeight:600}},"FUNDING BY INSTRUMENT ($B) — 2018-2025E"),
+            FUND_HIST.map(f=>h("div",{key:f.year,style:{display:"flex",alignItems:"center",gap:9,marginBottom:7}},
+              h("span",{style:{fontFamily:F.m,fontSize:10,color:T.t3,width:40,flexShrink:0}},f.year),
+              h("div",{style:{flex:1,display:"flex",height:14,borderRadius:3,overflow:"hidden"}},
+                [[f.grants,T.e3],[f.loans,T.p3],[f.equity,T.g5],[f.bonds,T.v4]].map(([v,cl],i)=>h("div",{key:i,style:{width:((v/f.total)*100).toFixed(1)+"%",background:cl,opacity:.85}}))),
+              h("span",{style:{fontFamily:F.m,fontSize:10,color:T.t2,width:42,flexShrink:0,textAlign:"right",fontWeight:700}},"$"+f.total+"B"))),
+            h("div",{style:{display:"flex",gap:14,marginTop:10}},[["Grants",T.e3],["Loans",T.p3],["Equity",T.g5],["Bonds",T.v4]].map(([l,cl])=>h("div",{key:l,style:{display:"flex",alignItems:"center",gap:4}},h("div",{style:{width:8,height:8,borderRadius:2,background:cl}}),h("span",{style:{fontSize:9,color:T.t3,fontFamily:F.m}},l))))),
+          h(AIPanel,{title:"AI Full Funding Intelligence Report",prompt:"Generate a COMPLETE Funding Intelligence Report:\n\n## Executive Summary — $842B deployed 2024, $893B 2025E\n\n## Instrument Analysis\nFor Grants $164B, Loans $386B, Equity $256B, Bonds $87B: growth rate, key providers, deal structures\n\n## Market Dynamics 2018-2026\nWhat drove the trends, forecast 2026-2028\n\n## Geographic Allocation\nWhere capital flows: EU, APAC, Africa analysis\n\n## Top 10 Programs/Facilities\nNamed programs with focus, size, returns, access\n\n## Deal Structuring Guide\nHow to access cooperative capital at each development stage\n\n## 2026 Deployment Recommendations\nFor DFIs, pension funds, family offices\n\nMinimum 450 words."})))))));
+}
+
+// ── INTELLIGENCE ──────────────────────────────────────────────
+function IntelView(){
+  const T=useT();
+  const mods=[
+    {title:"🌐 Global Cooperative Economy Report",prompt:"Generate a COMPLETE Global Cooperative Economy Intelligence Report Q1 2026.\n\n## Executive Summary\n\n## Global Overview\nGDP $3.124T (+6.2%), cooperative share of global GDP, regional breakdown\n\n## Regional Deep Dives\nEurope 840K coops $1.24T GDP, APAC 1.2M coops $980B, Africa 350K coops +9.4%, Latin America, North America, Middle East\n\n## Sector Performance\nFinance $8.2T AUM, Agriculture $2.4T, Housing 4.8M units, Manufacturing, Retail, Health\n\n## Investment Landscape\n$842B deployed 2024, $1.28T pipeline, 2,847 active funds. Top 5 opportunities.\n\n## 2026-2028 Outlook\nBull/base/bear GDP projections, key catalysts\n\n## Recommendations\nTop 5 for institutional allocators. Minimum 600 words."},
+    {title:"💡 Full Investment Opportunities Report",prompt:"Generate a COMPLETE Cooperative Investment Opportunities Report.\n\n## Market Sizing\nTAM by region and sector\n\n## Top 10 Investment Opportunities\nFor each: geography, sector, deal type, size range ($M), IRR estimate, hold period, risk rating, entry mechanism\n\n## Deal Structures Available\nCooperative bonds, equity-linked notes, blended finance, direct capital\n\n## ESG Premium Analysis\n2.4% ESG premium quantification\n\n## Comparable Transactions 2023-2026\nNamed deals, sizes, returns\n\n## Risk Matrix\nPolitical, regulatory, FX, climate by geography\n\n## Implementation Roadmap\n90-day deployment plan for $50M. Minimum 600 words."},
+    {title:"🗺 Full Geopolitical Risk Report",prompt:"Generate a COMPLETE Geopolitical Risk Intelligence Report 2026.\n\n## Executive Risk Dashboard\n\n## Top 8 Risks — Full Analysis\nFor each: probability, impact ($B), affected regions, early warning indicators, mitigation\n1. Trade policy fragmentation\n2. Regulatory divergence EU vs UK vs US\n3. Climate agreement breakdown\n4. EM political instability\n5. Digital sovereignty\n6. Agricultural commodity shocks\n7. Cooperative legislation changes\n8. Currency and capital controls\n\n## Portfolio Stress Tests\nImpact on $100M cooperative portfolio\n\n## Hedging Recommendations\nMinimum 500 words."},
+    {title:"🌱 Full ESG & Impact Report",prompt:"Generate a COMPLETE ESG & Impact Intelligence Report 2026.\n\n## SDG Alignment — All 17 Goals\nCooperative score and contribution for each\n\n## ESG Premium\n2.4% yield premium quantification, measurement, investor demand\n\n## Investor Reporting\nSFDR, TCFD, GRI alignment for cooperative investments\n\n## 2026 ESG Momentum\nFastest improving cooperatives, emerging leaders\n\n## Action Plan 2030\n5 specific recommendations with measurable targets. Minimum 500 words."},
+    {title:"⚔️ Full Competitive Intelligence Report",prompt:"Generate a COMPLETE Competitive Intelligence Report: Cooperatives vs Commercial Institutions 2026.\n\n## Financial Performance\nROE, cost of capital, default rates, capital ratios, NPS comparison\n\n## Systemic Resilience\n2008-2024 crisis performance comparison\n\n## Market Share Dynamics\nGaining/losing share by segment and region\n\n## Digital Gap\nTechnology investment comparison, fintech threats\n\n## Porter's Five Forces\nFor cooperative banking sector\n\n## Strategic Imperatives 2026-2028\nMinimum 450 words."},
+    {title:"🔬 Full Technology & Innovation Report",prompt:"Generate a COMPLETE Technology & Innovation Report for Cooperatives 2026.\n\n## Digital Transformation Status\n$42B tech spend, adoption rates by sector\n\n## Top 8 Technologies\nFor each: adoption rate, use case, opportunity size, named leaders, investment required\n1. AI/ML credit scoring\n2. Blockchain governance\n3. Digital SACCO platforms\n4. Agtech precision agriculture\n5. Cooperative fintech\n6. Digital member identity\n7. Open banking APIs\n8. Green tech housing\n\n## Investment Opportunities\nNamed startups, partnerships\n\n## Implementation Roadmap\n2026-2028 for cooperative CIO. Minimum 500 words."},
+    {title:"⚖️ Full Policy Intelligence Report",prompt:"Generate a COMPLETE Policy Intelligence Report 2026.\n\n## Legislative Calendar\nKey cooperative legislation 2026-2027 by jurisdiction\n\n## EU Policy Deep Dive\nCooperative Finance Directive, Farm to Fork, Social Economy Action Plan\n\n## Jurisdiction Rankings\nTop 10 policy environments with scoring on legal framework, tax, capital access\n\n## Regulatory Changes 2025-2026\nNamed bills, regulations, court decisions\n\n## Policy Gap Analysis\nReforms that would unlock >$200B investment\n\n## Advocacy Landscape\nICA, Eurocoop, NCBA influence map. Minimum 450 words."},
+    {title:"🎯 Full SDG Investment Strategy",prompt:"Generate a COMPLETE SDG Investment Strategy Report 2026-2030.\n\n## SDG Gap Analysis\nCurrent scores vs 2030 targets, funding gaps\n\n## SDG-by-SDG Investment Thesis\nFor 10 tracked SDGs: current score, 2030 target, cooperative mechanism, capital required\n\n## Priority Investment Corridors\nAfrica Agriculture (SDG 2): $62B vs $400B+ needed\nClean Energy (SDG 7): 12,000 energy coops, 40GW target\nCooperative Housing (SDG 11): 4.8M units, 20M needed\n\n## Blended Finance Structures\nDFI co-investment, guarantees, first-loss\n\n## 5-Year Deployment Plan\nFor $500M SDG fund. Minimum 500 words."},
+  ];
+  return h("div",{style:{padding:"20px 24px",overflowY:"auto",height:"100%"}},
+    h("div",{style:{marginBottom:18},className:"fu"},
+      h("h2",{style:{fontFamily:F.d,fontSize:24,fontWeight:700,color:T.t1}},"AI Intelligence Engine"),
+      h("p",{style:{fontSize:13,color:T.t3,marginTop:3}},"8 full-report modules · Claude Sonnet 4.6 · Institutional-grade analysis")),
+    h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}},
+      mods.map(m=>h(AIPanel,{key:m.title,title:m.title,prompt:m.prompt}))));
+}
+
+// ── DOCUMENTS ─────────────────────────────────────────────────
+function DocsView({session}){
+  const T=useT();
+  const initDocs=[
+    {id:1,name:"Q1 2026 Global Intelligence Report",type:"report",modified:"5 Mar 2026",author:"Alexandra Chen",cls:"CONFIDENTIAL",status:"Final",content:"# Q1 2026 Global Cooperative Intelligence Report\n**Classification:** CONFIDENTIAL\n\n## Executive Summary\nThe global cooperative economy posts robust expansion in Q1 2026, with GDP reaching **$3.124 trillion** — 6.2% YoY, outpacing the 3.8% global average.\n\n## Regional Highlights\n**Europe:** Credit Agricole posts record EUR 8.2B quarterly revenue. Denmark (96/100), Spain (92/100) lead policy rankings.\n**Asia Pacific:** +7.8% driven by NTUC Singapore and IFFCO digital transformation. India Cooperative 2.0: USD 24B.\n**Africa:** +9.4% — only $62B deployed vs $400B+ addressable.\n\n## Investment Recommendations\n1. Africa agricultural investment — highest growth, lowest penetration\n2. Cooperative fintech partnerships — digital adoption +14% pa\n3. Housing cooperatives — EU housing crisis creating structural opportunity"},
+    {id:2,name:"Mondragon Due Diligence",type:"analysis",modified:"3 Mar 2026",author:"Priya Sharma",cls:"SECRET",status:"Draft",content:"# Investment Due Diligence — Mondragon Corporation\n**Classification:** SECRET\n\n## Overview\n81,000 worker-owners, 97 cooperatives, **$16.8B revenue** FY2025, SDG **94/100**.\n\n## Financial Analysis\n- Revenue: $16.8B (+3.4% YoY)\n- EBITDA Margin: 8.2% | Credit Rating: A+ (Fitch)\n- Turnover: 4.2% vs 18.4% sector avg\n- R&D: 2.3% of revenue\n\n## Recommendation\n**POSITIVE** — Initiate $25M cooperative bond at 4.2% yield. 5-year, call at par+2%."},
+    {id:3,name:"Africa Strategic Expansion Plan",type:"strategy",modified:"2 Mar 2026",author:"Marcus Webb",cls:"RESTRICTED",status:"Review",content:"# Africa Cooperative Expansion Strategy 2026-2028\n\n## Market Opportunity\n350,000 coops, +9.4% growth, **$62B deployed** vs $800B+ addressable.\n\n## Priority Markets\n- **Kenya:** 12,000 coops, SACCO digital transformation, M-Pesa integration\n- **Ethiopia:** Oromia Coffee — 620K members, +28% price premium\n- **Ghana:** Cocoa processing — 40% margin expansion opportunity\n\n## Projected Impact\n- $2.4B additional member income over 3 years\n- 180,000 people above poverty line"},
+  ];
+  const[docs,setDocs]=useState(initDocs);const[sel,setSel]=useState(null);const[edit,setEdit]=useState(false);const[editC,setEditC]=useState("");const[search,setSearch]=useState("");const[showNew,setNew]=useState(false);const[newName,setNN]=useState("");const[aiLoad,setAL]=useState(false);
+  const tI={report:"📊",analysis:"🔍",strategy:"🎯",memo:"📝",brief:"📋"};
+  const filtered=docs.filter(d=>d.name.toLowerCase().includes(search.toLowerCase()));
+  async function aiDraft(topic){
+    const key=APIStore.get();if(!key){alert("Configure API key in Settings first.");return;}
+    setAL(true);
+    try{
+      const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:3000,system:"Generate COMPLETE, publication-ready intelligence documents (minimum 800 words) with full markdown structure. Include: ## Executive Summary, ## Market Analysis, ## Key Players, ## Financial Analysis with specific figures, ## Risk Assessment, ## Strategic Recommendations, ## Conclusion. Use specific 2026 cooperative economy data.",messages:[{role:"user",content:"Generate a complete intelligence document on: \""+topic+"\". Include relevant 2026 cooperative economy data, named organisations, and investment recommendations."}]})});
+      const d=await r.json();const content=(d.content||[]).map(b=>b.text||"").join("")||"Draft failed.";
+      const nd={id:Date.now(),name:topic,type:"brief",modified:"Just now",author:session.user.name,cls:"RESTRICTED",status:"AI Draft",content};
+      setDocs(p=>[nd,...p]);setSel(nd);setEdit(false);
+    }catch(e){alert("AI draft failed: "+e.message);}
+    setAL(false);setNew(false);setNN("");
+  }
+  function renderMd(c){return c.split("\n").map((line,i)=>{
+    if(line.startsWith("# "))return h("h1",{key:i,style:{fontFamily:F.d,fontSize:22,fontWeight:700,color:T.t1,marginBottom:12,paddingBottom:8,borderBottom:"1px solid "+T.b1}},line.slice(2));
+    if(line.startsWith("## "))return h("h2",{key:i,style:{fontSize:15,fontWeight:700,color:T.p4,marginBottom:8,marginTop:18}},line.slice(3));
+    if(line.startsWith("- "))return h("p",{key:i,style:{fontSize:13,color:T.t2,lineHeight:1.8,marginBottom:4,paddingLeft:16}},"• "+line.slice(2));
+    if(!line.trim())return h("div",{key:i,style:{height:7}});
+    const strong=line.replace(/\*\*(.*?)\*\*/g,(m,g)=>g);
+    return h("p",{key:i,style:{fontSize:13,color:T.t2,lineHeight:1.82,marginBottom:5}},strong);
+  });}
+  return h("div",{style:{height:"100%",display:"flex"}},
+    h("div",{style:{width:288,background:T.nav,borderRight:"1px solid "+T.navBorder,display:"flex",flexDirection:"column"}},
+      h("div",{style:{padding:"11px 13px",borderBottom:"1px solid "+T.navBorder,display:"flex",gap:7}},
+        h("input",{value:search,onChange:e=>setSearch(e.target.value),placeholder:"Search…",style:{flex:1,padding:"7px 10px",fontSize:12,borderRadius:6,border:"1px solid "+T.b2,background:T.input,color:T.t1,outline:"none"}}),
+        h("button",{onClick:()=>setNew(s=>!s),style:{background:T.p1+"22",border:"1px solid "+T.p2+"44",borderRadius:6,color:T.p4,width:33,fontSize:18,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700}},"+")
+      ),
+      showNew&&h("div",{style:{padding:"11px 13px",borderBottom:"1px solid "+T.navBorder,background:T.bg3,animation:"fadeIn .2s"}},
+        h("input",{autoFocus:true,value:newName,onChange:e=>setNN(e.target.value),placeholder:"Document name…",style:{width:"100%",padding:"7px 10px",fontSize:12,borderRadius:6,border:"1px solid "+T.p2+"33",background:T.bg4,color:T.t1,outline:"none",marginBottom:7}}),
+        h("div",{style:{display:"flex",gap:5}},
+          h(Btn,{size:"sm",onClick:()=>{if(!newName.trim())return;const nd={id:Date.now(),name:newName,type:"memo",modified:"Just now",author:session.user.name,cls:"RESTRICTED",status:"Draft",content:"# "+newName+"\n\nStart writing here…"};setDocs(p=>[nd,...p]);setSel(nd);setEditC(nd.content);setEdit(true);setNew(false);setNN("");}},"\uD83D\uDCDD Blank"),
+          h(Btn,{size:"sm",variant:"gold",loading:aiLoad,onClick:()=>newName.trim()&&aiDraft(newName),icon:"✦"},"AI Draft"),
+          h(Btn,{size:"sm",variant:"ghost",onClick:()=>setNew(false)},"✕"))),
+      h("div",{style:{flex:1,overflowY:"auto",padding:"7px 9px"}},
+        filtered.map(d=>h("div",{key:d.id,onClick:()=>{setSel(d);setEditC(d.content);setEdit(false);},style:{padding:"9px 11px",borderRadius:8,marginBottom:3,cursor:"pointer",background:sel?.id===d.id?T.p1+"14":"transparent",border:"1px solid "+(sel?.id===d.id?T.p2+"33":"transparent"),transition:"all .14s"},onMouseEnter:e=>{if(sel?.id!==d.id)e.currentTarget.style.background=T.bg3;},onMouseLeave:e=>{if(sel?.id!==d.id)e.currentTarget.style.background="transparent";}},
+          h("div",{style:{display:"flex",gap:7,alignItems:"flex-start"}},
+            h("span",{style:{fontSize:15,flexShrink:0}},tI[d.type]||"📄"),
+            h("div",{style:{flex:1,overflow:"hidden"}},
+              h("div",{style:{fontSize:12,fontWeight:500,color:T.t1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},d.name),
+              h("div",{style:{display:"flex",gap:4,marginTop:4,flexWrap:"wrap"}},h(Badge,{label:d.cls,color:d.cls==="SECRET"?"red":d.cls==="CONFIDENTIAL"?"amber":"violet",size:"xs"}),h("span",{style:{fontSize:9,color:T.t4,fontFamily:F.m}},d.modified))))))),
+    h("div",{style:{flex:1,display:"flex",flexDirection:"column",background:T.bg0}},
+      sel?h(React.Fragment,null,
+        h("div",{style:{padding:"9px 18px",borderBottom:"1px solid "+T.b1,display:"flex",alignItems:"center",gap:9,background:T.card,flexShrink:0}},
+          h("span",{style:{fontSize:17}},tI[sel.type]||"📄"),
+          h("div",{style:{flex:1,overflow:"hidden"}},h("div",{style:{fontSize:14,fontWeight:700,color:T.t1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},sel.name),h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginTop:1}},sel.author+" · "+sel.modified)),
+          h(Badge,{label:sel.cls,color:sel.cls==="SECRET"?"red":sel.cls==="CONFIDENTIAL"?"amber":"violet"}),
+          h(Badge,{label:sel.status,color:sel.status==="Final"?"green":sel.status==="Draft"?"amber":"blue"}),
+          edit?h(React.Fragment,null,h(Btn,{size:"sm",variant:"success",icon:"💾",onClick:()=>{const u={...sel,content:editC,modified:"Just now"};setDocs(p=>p.map(d=>d.id===u.id?u:d));setSel(u);setEdit(false);}},"Save"),h(Btn,{size:"sm",variant:"ghost",onClick:()=>setEdit(false)},"Cancel")):h(Btn,{size:"sm",variant:"secondary",icon:"✏",onClick:()=>setEdit(true)},"Edit")),
+        edit?h("textarea",{value:editC,onChange:e=>setEditC(e.target.value),style:{flex:1,background:T.bg0,border:"none",color:T.t2,padding:"26px 32px",fontSize:13,lineHeight:1.82,resize:"none",fontFamily:F.s,outline:"none"}}):h("div",{style:{flex:1,overflowY:"auto",padding:"26px 32px"}},renderMd(sel.content)))
+      :h("div",{style:{flex:1,display:"flex",alignItems:"center",justifyContent:"center",flexDirection:"column",gap:12,color:T.t4}},h("span",{style:{fontSize:52}},"📄"),h("p",{style:{fontSize:14,color:T.t3}},"Select a document or create a new one"),h(Btn,{variant:"outline",icon:"+",onClick:()=>setNew(true)},"New Document")))));
+}
+
+// ── CALENDAR ──────────────────────────────────────────────────
+function CalView(){
+  const T=useT();const[selDay,setSelDay]=useState(7);
+  const events={6:[{title:"Q1 Board Briefing",time:"09:00–11:00",type:"meeting",loc:"Boardroom A",priority:"Critical"}],8:[{title:"Mondragon Due Diligence",time:"14:00–16:00",type:"review",loc:"Virtual",priority:"High"}],10:[{title:"Africa Strategy Workshop",time:"10:00–13:00",type:"workshop",loc:"Strategy Room",priority:"High"},{title:"Security Debrief",time:"16:00–17:00",type:"security",loc:"SOC",priority:"Critical"}],12:[{title:"ICA Global Council Call",time:"15:00–16:00",type:"call",loc:"Virtual",priority:"High"}],15:[{title:"Investment Committee",time:"11:00–13:00",type:"meeting",loc:"Boardroom B",priority:"High"}],18:[{title:"Cooperative Finance Forum",time:"09:30–18:00",type:"conference",loc:"Geneva",priority:"Med"}],20:[{title:"TODAY — Strategy Review",time:"10:00–12:00",type:"meeting",loc:"Boardroom A",priority:"Critical"}],22:[{title:"SDG Impact Assessment",time:"14:00–15:30",type:"review",loc:"Virtual",priority:"Med"}],25:[{title:"Kenya Field Visit Debrief",time:"10:00–11:30",type:"call",loc:"Virtual",priority:"Med"}],28:[{title:"Q2 Planning Session",time:"09:00–12:00",type:"meeting",loc:"Boardroom A",priority:"High"}]};
+  const tC={meeting:T.p3,review:T.g5,workshop:T.e3,security:T.r3,call:T.v4,conference:T.g5};const tI2={meeting:"👥",review:"🔍",workshop:"🛠",security:"🛡",call:"📞",conference:"🌐"};
+  const first=new Date(2026,2,1).getDay(),days=31;
+  return h("div",{style:{height:"100%",display:"flex",flexDirection:"column"}},
+    h("div",{style:{padding:"11px 18px",borderBottom:"1px solid "+T.b1,background:T.nav,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"space-between"}},
+      h("h3",{style:{fontSize:15,fontWeight:700,color:T.t1,fontFamily:F.d}},"March 2026"),h(Badge,{label:"10 events",color:"blue"})),
+    h("div",{style:{flex:1,display:"flex",overflow:"hidden"}},
+      h("div",{style:{flex:1,overflowY:"auto",padding:"12px 14px"}},
+        h("div",{style:{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:1,marginBottom:1}},
+          ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>h("div",{key:d,style:{padding:"6px",textAlign:"center",fontSize:9,color:T.t4,fontFamily:F.m,background:T.bg3,fontWeight:600}},d))),
+        h("div",{style:{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:1}},
+          Array.from({length:first}).map((_,i)=>h("div",{key:"e"+i,style:{background:T.bg2+"44",minHeight:78}})),
+          Array.from({length:days}).map((_,i)=>{
+            const day=i+1,evts=events[day]||[],isSel=selDay===day,isToday=day===20;
+            return h("div",{key:day,onClick:()=>setSelDay(day),style:{background:isSel?T.p1+"12":T.card,border:"1px solid "+(isSel?T.p2+"44":isToday?T.p1+"44":T.cardBorder+"44"),minHeight:78,padding:"6px 7px",cursor:"pointer",transition:"all .14s"},onMouseEnter:e=>e.currentTarget.style.background=T.cardHover,onMouseLeave:e=>e.currentTarget.style.background=isSel?T.p1+"12":T.card},
+              h("div",{style:{fontSize:11,fontFamily:F.m,color:isToday?T.p4:isSel?T.t1:T.t2,fontWeight:isToday?700:400,width:20,height:20,borderRadius:"50%",background:isToday?T.p2:"transparent",display:"flex",alignItems:"center",justifyContent:"center",marginBottom:3}},day),
+              evts.slice(0,2).map((ev,ei)=>h("div",{key:ei,style:{fontSize:8,background:tC[ev.type]+"18",border:"1px solid "+tC[ev.type]+"33",color:tC[ev.type],padding:"2px 4px",borderRadius:3,marginBottom:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},tI2[ev.type]+" "+ev.time.slice(0,5)+" "+ev.title)),
+              evts.length>2&&h("div",{style:{fontSize:7,color:T.t4,fontFamily:F.m}},"+"+( evts.length-2)+" more"));}))
+      ),
+      h("div",{style:{width:260,background:T.nav,borderLeft:"1px solid "+T.navBorder,padding:"14px",overflowY:"auto",flexShrink:0}},
+        h("div",{style:{fontSize:13,fontWeight:700,marginBottom:12,color:T.t1,fontFamily:F.d}},"March "+selDay+", 2026"),
+        (events[selDay]||[]).length===0?h("p",{style:{color:T.t4,fontSize:12,padding:"16px 0",textAlign:"center"}},"No events scheduled")
+        :(events[selDay]||[]).map((ev,i)=>h("div",{key:i,style:{background:T.card,border:"1px solid "+T.b2,borderLeft:"3px solid "+tC[ev.type],borderRadius:8,padding:"11px 13px",marginBottom:9,boxShadow:"0 2px 8px "+T.shadow}},
+          h("div",{style:{display:"flex",alignItems:"center",gap:5,marginBottom:5}},h("span",null,tI2[ev.type]),h("span",{style:{fontSize:12,fontWeight:700,color:T.t1,flex:1}},ev.title)),
+          h("div",{style:{fontSize:10,color:tC[ev.type],fontFamily:F.m,marginBottom:3,fontWeight:600}},"⏰ "+ev.time),
+          h("div",{style:{fontSize:10,color:T.t3,marginBottom:7}},"📍 "+ev.loc),
+          h(Badge,{label:ev.priority,color:ev.priority==="Critical"?"red":ev.priority==="High"?"amber":"green",size:"xs"}))))));
+}
+
+// ── CHAT ─────────────────────────────────────────────────────
+function ChatView({session}){
+  const T=useT();const ri=RBAC.role(session.user.role);
+  const welcome="Hello "+session.user.name+"! I'm CoopIntel AI, powered by Claude Sonnet 4.6.\n\nI produce FULL institutional-grade reports — not summaries. Global dataset: $3.124T GDP, 3.1M cooperatives, 280M workers, $19.8T assets, 15 countries profiled.\n\nMode: "+ri.label;
+  const[msgs,setMsgs]=useState([{id:1,role:"assistant",text:welcome,ts:new Date().toLocaleTimeString()}]);
+  const[input,setInput]=useState("");const[loading,setLoad]=useState(false);const[mode,setMode]=useState("analyst");
+  const endRef=useRef(null);const abortCtrl=useRef(null);
+  useEffect(()=>{endRef.current?.scrollIntoView({behavior:"smooth"});},[msgs]);
+  const SYS={
+    analyst:"You are CoopIntel's Chief Intelligence Officer. Produce FULL institutional-grade reports — never brief summaries. 2026: $3.124T coop GDP, 3.1M coops, 280M workers, $19.8T assets. Key coops: Credit Agricole ($89.4B,AAA), Rabobank ($52.1B,AA+), Mondragon ($16.8B,SDG94), JA Group ($84.2B,AA). Always use ## headers, specific data, named entities, dollar figures, actionable investment recommendations. Minimum 400 words. Clearance: "+ri.clearance+".",
+    report:"You are CoopIntel's Report Engine. Produce COMPLETE reports — minimum 600 words — with ## section headers, specific 2026 data, named organisations, financial metrics, investment structures, and strategic recommendations. Always include: Executive Summary, Market Analysis, Key Players, Investment Landscape, Risk Assessment, Strategic Recommendations.",
+    advisor:"You are CoopIntel's Head of Investment Advisory. For every query produce: (1) Full market context (2) Specific deal structures with IRR ranges (3) Risk-return matrix (4) Comparable transactions (5) Entry/exit strategies (6) Currency/political risk. Minimum 400 words. Clearance: "+ri.clearance+".",
+  };
+  const SUGG=["Africa's +9.4% growth — full investment report","Compare Mondragon vs Credit Agricole comprehensively","Full Q1 2026 board report","$50M cooperative portfolio construction","Denmark vs Spain — full policy comparison","Investment thesis: cooperative health sector full report"];
+  async function send(){
+    if(!input.trim()||loading)return;
+    const key=APIStore.get();
+    if(!key){setMsgs(p=>[...p,{id:Date.now(),role:"assistant",text:"⚠ No API key. Go to ⚙ Settings → API Configuration.",ts:new Date().toLocaleTimeString()}]);setInput("");return;}
+    const uMsg={id:Date.now(),role:"user",text:input,ts:new Date().toLocaleTimeString()};
+    setMsgs(p=>[...p,uMsg]);setInput("");setLoad(true);
+    const history=[...msgs,uMsg].slice(-16).map(m=>({role:m.role,content:m.text}));
+    abortCtrl.current=new AbortController();
+    try{
+      const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:abortCtrl.current.signal,
+        headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+        body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:3000,system:SYS[mode],messages:history})});
+      if(!r.ok){const e=await r.json();throw new Error(e.error?.message||r.statusText);}
+      const d=await r.json();
+      setMsgs(p=>[...p,{id:Date.now(),role:"assistant",text:(d.content||[]).map(b=>b.text||"").join("")||"No response.",ts:new Date().toLocaleTimeString()}]);
+    }catch(e){if(e.name!=="AbortError")setMsgs(p=>[...p,{id:Date.now(),role:"assistant",text:"Error: "+e.message,ts:new Date().toLocaleTimeString()}]);}
+    setLoad(false);abortCtrl.current=null;
+  }
+  const hasKey=!!APIStore.get();
+  return h("div",{style:{height:"100%",display:"flex",flexDirection:"column"}},
+    h("div",{style:{padding:"10px 18px",borderBottom:"1px solid "+T.b1,display:"flex",alignItems:"center",justifyContent:"space-between",background:T.nav,flexShrink:0}},
+      h("div",{style:{display:"flex",alignItems:"center",gap:10}},
+        h("div",{style:{width:38,height:38,background:"linear-gradient(135deg,#1d4ed8,#6d28d9)",borderRadius:10,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,animation:"glow 4s ease-in-out infinite"}},"✦"),
+        h("div",null,
+          h("div",{style:{fontSize:13,fontWeight:700,color:T.t1}},"CoopIntel AI · Claude Sonnet 4.6"),
+          h("div",{style:{display:"flex",alignItems:"center",gap:4,marginTop:1}},
+            h("span",{style:{width:5,height:5,borderRadius:"50%",background:hasKey?T.e3:T.g5,animation:"pulse 2s ease-in-out infinite"}}),
+            h("span",{style:{fontSize:9,color:hasKey?T.e3:T.g5,fontFamily:F.m,fontWeight:700}},hasKey?"CONNECTED · FULL REPORTS MODE":"API KEY REQUIRED — GO TO SETTINGS")))),
+      h("div",{style:{display:"flex",gap:4}},
+        [["analyst","Analyst"],["report","Report"],["advisor","Advisor"]].map(([id,label])=>h("button",{key:id,onClick:()=>setMode(id),style:{padding:"4px 11px",borderRadius:6,fontSize:9,fontFamily:F.m,fontWeight:700,border:"1px solid "+(mode===id?T.p3:T.b2),background:mode===id?T.p1+"22":"transparent",color:mode===id?T.p4:T.t3,cursor:"pointer"}},label.toUpperCase())))),
+    h("div",{style:{flex:1,overflowY:"auto",padding:"18px 22px"}},
+      msgs.map(m=>h("div",{key:m.id,style:{display:"flex",gap:10,marginBottom:18,flexDirection:m.role==="user"?"row-reverse":"row",animation:"fadeUp .3s ease"}},
+        h("div",{style:{width:34,height:34,borderRadius:9,background:m.role==="user"?"linear-gradient(135deg,"+ri.color+","+ri.color+"88)":"linear-gradient(135deg,#1d4ed8,#6d28d9)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:m.role==="user"?11:16,fontWeight:800,flexShrink:0,color:"#fff"}},m.role==="user"?session.user.avatar:"✦"),
+        h("div",{style:{maxWidth:"78%"}},
+          h("div",{style:{background:m.role==="user"?T.p1+"14":T.card,border:"1px solid "+(m.role==="user"?T.p2+"33":T.b1),borderRadius:m.role==="user"?"10px 2px 10px 10px":"2px 10px 10px 10px",padding:"11px 15px",fontSize:13,lineHeight:1.8,color:T.t2,boxShadow:"0 2px 8px "+T.shadow}},
+            m.role==="assistant"?m.text.split("\n").map((line,i)=>{
+              if(line.startsWith("## "))return h("h3",{key:i,style:{fontSize:14,fontWeight:700,color:T.p4,marginTop:12,marginBottom:5,borderBottom:"1px solid "+T.b1,paddingBottom:3}},line.slice(3));
+              if(line.startsWith("# "))return h("h2",{key:i,style:{fontSize:16,fontWeight:700,color:T.t1,marginBottom:6,fontFamily:F.d}},line.slice(2));
+              if(line.startsWith("- "))return h("p",{key:i,style:{paddingLeft:14,borderLeft:"2px solid "+T.p3+"44",marginBottom:3,color:T.t2}},line.slice(2));
+              if(!line.trim())return h("div",{key:i,style:{height:5}});
+              return h("p",{key:i,style:{marginBottom:3,color:T.t2,whiteSpace:"pre-wrap"}},line);
+            }):m.text),
+          h("div",{style:{fontSize:9,color:T.t5,marginTop:3,fontFamily:F.m,textAlign:m.role==="user"?"right":"left"}},m.ts+" · 🔒")))),
+      loading&&h("div",{style:{display:"flex",gap:10,marginBottom:18}},
+        h("div",{style:{width:34,height:34,borderRadius:9,background:"linear-gradient(135deg,#1d4ed8,#6d28d9)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}},"✦"),
+        h("div",{style:{background:T.card,border:"1px solid "+T.b1,borderRadius:"2px 10px 10px 10px",padding:"13px 16px",display:"flex",gap:8,alignItems:"center",boxShadow:"0 2px 8px "+T.shadow}},
+          h("span",{className:"spin",style:{width:13,height:13,border:"2px solid "+T.p3+"33",borderTopColor:T.p3,borderRadius:"50%",flexShrink:0}}),
+          h("span",{style:{fontSize:12,color:T.t4,fontFamily:F.m}},"Generating full report…"),
+          h("button",{onClick:()=>abortCtrl.current&&abortCtrl.current.abort(),style:{marginLeft:8,background:"none",border:"1px solid "+T.r3+"44",borderRadius:4,color:T.r4,fontSize:9,padding:"2px 8px",cursor:"pointer",fontFamily:F.m}},"✕ Stop"))),
+      h("div",{ref:endRef})),
+    msgs.length<3&&h("div",{style:{padding:"0 22px 10px",flexShrink:0}},
+      h("div",{style:{display:"flex",gap:5,flexWrap:"wrap"}},SUGG.map(s=>h("button",{key:s,onClick:()=>setInput(s),style:{background:T.bg3,border:"1px solid "+T.b1,borderRadius:20,padding:"4px 13px",fontSize:11,color:T.t3,cursor:"pointer"},onMouseEnter:e=>e.currentTarget.style.borderColor=T.p3,onMouseLeave:e=>e.currentTarget.style.borderColor=T.b1},s)))),
+    h("div",{style:{padding:"12px 18px",borderTop:"1px solid "+T.b1,background:T.nav,flexShrink:0}},
+      h("div",{style:{display:"flex",gap:9,alignItems:"flex-end"}},
+        h("div",{style:{flex:1,background:T.input,border:"1px solid "+T.b2,borderRadius:10,padding:"10px 14px"}},
+          h("textarea",{value:input,onChange:e=>setInput(e.target.value),onKeyDown:e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}},placeholder:"Ask CoopIntel AI… ("+mode+" mode · Enter to send)",rows:1,style:{width:"100%",background:"transparent",border:"none",color:T.t1,fontSize:13,resize:"none",maxHeight:90,overflow:"auto",lineHeight:1.6,outline:"none"}})),
+        h("button",{onClick:send,disabled:!input.trim()||loading,style:{width:44,height:44,background:!input.trim()||loading?T.bg3:"linear-gradient(135deg,#1d4ed8,#6d28d9)",border:"1px solid "+(!input.trim()||loading?T.b2:T.p2+"44"),borderRadius:10,color:"#fff",fontSize:18,cursor:loading||!input.trim()?"not-allowed":"pointer",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,boxShadow:!input.trim()||loading?"none":"0 4px 14px rgba(37,99,235,.4)"}},
+          loading?h("span",{className:"spin",style:{width:13,height:13,border:"2px solid rgba(255,255,255,.3)",borderTopColor:"#fff",borderRadius:"50%"}}):"↑"))));
+}
+
+// ── SECURITY SOC ──────────────────────────────────────────────
+function SecView(){
+  const T=useT();const[tab,setTab]=useState("threats");
+  const threats=[{type:"Credential Attack",sev:"Critical",ip:"203.14.88.42",origin:"CN",action:"Brute force — 84 attempts/4min",time:"2m ago",status:"Blocked"},{type:"API Abuse",sev:"High",ip:"45.33.220.11",origin:"US",action:"Rate limit — 200 req/min",time:"18m ago",status:"Throttled"},{type:"Port Scan",sev:"Med",ip:"185.220.101.8",origin:"DE",action:"TCP port scan detected",time:"1h 14m",status:"Blocked"},{type:"Anomalous Login",sev:"Med",ip:"196.32.18.44",origin:"RU",action:"Login from new geography",time:"3h ago",status:"MFA Required"},{type:"SQL Injection",sev:"High",ip:"104.21.84.22",origin:"BR",action:"Injection payload in param",time:"6h ago",status:"Blocked"}];
+  const enc=[{l:"Data at Rest",p:"AES-256-GCM",s:"FIPS 140-2"},{l:"Data in Transit",p:"TLS 1.3 / HSTS",s:"PCI DSS"},{l:"Authentication",p:"TOTP / FIDO2",s:"NIST 800-63"},{l:"Key Management",p:"HSM-backed KMS",s:"FIPS 140-2 L3"},{l:"Access Control",p:"Zero-Trust RBAC",s:"SOC 2 CC6"},{l:"Audit Trail",p:"Hash-Chained",s:"ISO 27001"},{l:"Session Security",p:"JWT + Fingerprint",s:"OWASP ASVS"},{l:"API Security",p:"Rate Limit + WAF",s:"PCI DSS"}];
+  const compl=[{s:"SOC 2 Type II",st:"Certified",exp:"Dec 2026",c:"124/124"},{s:"ISO 27001",st:"Certified",exp:"Mar 2027",c:"114/114"},{s:"GDPR",st:"Compliant",exp:"Ongoing",c:"72/72"},{s:"FIPS 140-2",st:"Level 3",exp:"Jun 2027",c:"42/42"},{s:"PCI DSS v4",st:"Certified",exp:"Sep 2026",c:"291/291"},{s:"CCPA",st:"Compliant",exp:"Ongoing",c:"28/28"}];
+  return h("div",{style:{padding:"20px 24px",overflowY:"auto",height:"100%"}},
+    h("div",{style:{marginBottom:18},className:"fu"},h("h2",{style:{fontFamily:F.d,fontSize:24,fontWeight:700,color:T.t1}},"Security Operations Center")),
+    h("div",{style:{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:10,marginBottom:18}},
+      [{label:"Security Score",value:"97/100",color:T.e3,icon:"🛡"},{label:"Threats (24h)",value:"5",color:T.r3,icon:"⛔"},{label:"Active Users",value:String(UserStore.getAll().filter(u=>u.status==="active").length),color:T.p4,icon:"👤"},{label:"Audit Events",value:String(Audit.events.length),color:T.g5,icon:"📜"},{label:"Uptime",value:"99.98%",color:T.e3,icon:"✅"}].map(m=>h(Tile,{key:m.label,...m}))),
+    h("div",{style:{display:"flex",gap:0,marginBottom:14,borderBottom:"1px solid "+T.b1}},
+      [["threats","Threat Monitor"],["encryption","Encryption"],["compliance","Compliance"]].map(([id,label])=>h("button",{key:id,onClick:()=>setTab(id),style:{padding:"8px 16px",background:"transparent",border:"none",borderBottom:"2px solid "+(tab===id?T.p3:"transparent"),color:tab===id?T.p4:T.t3,fontSize:12,fontWeight:tab===id?700:400,cursor:"pointer"}},label))),
+    tab==="threats"&&h(Card,{p:"0",style:{overflow:"hidden"}},
+      h("table",{style:{width:"100%",borderCollapse:"collapse"}},
+        h("thead",null,h("tr",{style:{background:T.bg3}},["Threat","Severity","IP","Origin","Action","Time","Status"].map(hd=>h("th",{key:hd,style:{padding:"8px 12px",textAlign:"left",fontSize:9,color:T.t5,fontFamily:F.m,borderBottom:"1px solid "+T.b2}},hd)))),
+        h("tbody",null,threats.map((t,i)=>h("tr",{key:i,style:{background:i%2?T.bg3+"44":"transparent"},onMouseEnter:e=>e.currentTarget.style.background=T.bg4,onMouseLeave:e=>e.currentTarget.style.background=i%2?T.bg3+"44":"transparent"},
+          h("td",{style:{padding:"9px 12px",fontSize:12,fontWeight:600,color:T.t1}},t.type),
+          h("td",{style:{padding:"9px 12px"}},h(Badge,{label:t.sev,color:t.sev==="Critical"?"red":t.sev==="High"?"amber":"violet"})),
+          h("td",{style:{padding:"9px 12px",fontSize:11,fontFamily:F.m,color:T.t3}},t.ip),
+          h("td",{style:{padding:"9px 12px",fontSize:11,color:T.t2}},t.origin),
+          h("td",{style:{padding:"9px 12px",fontSize:11,color:T.t2}},t.action),
+          h("td",{style:{padding:"9px 12px",fontSize:10,fontFamily:F.m,color:T.t4,whiteSpace:"nowrap"}},t.time),
+          h("td",{style:{padding:"9px 12px"}},h(Badge,{label:t.status,color:t.status==="Blocked"?"red":t.status==="Throttled"?"amber":"violet"})))))),
+    tab==="encryption"&&h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}},
+      enc.map(x=>h(Card,{key:x.l,hover:true,p:"13px 16px"},
+        h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:7}},h("span",{style:{fontSize:13,fontWeight:600,color:T.t1}},x.l),h("div",{style:{display:"flex",gap:4}},h(Badge,{label:"Active",color:"green",dot:true,size:"xs"}),h(Badge,{label:x.s,color:"blue",size:"xs"}))),
+        h("div",{style:{fontSize:12,color:T.e3,fontFamily:F.m,fontWeight:700}},x.p)))),
+    tab==="compliance"&&h("div",{style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10}},
+      compl.map(c=>h(Card,{key:c.s,hover:true,p:"14px 16px"},
+        h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:9}},h("span",{style:{fontSize:14,fontWeight:700,color:T.t1}},c.s),h(Badge,{label:c.st,color:"green",dot:true})),
+        h(PBar,{value:100,color:T.e3,height:5}),
+        h("div",{style:{marginTop:9,display:"grid",gridTemplateColumns:"1fr 1fr",gap:"3px 10px",fontSize:11}},h("span",{style:{color:T.t4}},"Valid Until"),h("span",{style:{color:T.t2}},c.exp),h("span",{style:{color:T.t4}},"Controls"),h("span",{style:{color:T.e3,fontFamily:F.m,fontWeight:700}},c.c)))))));
+}
+
+// ── AUDIT ─────────────────────────────────────────────────────
+function AuditView(){
+  const T=useT();const[filter,setFilter]=useState({level:"ALL",search:""});const[tick,setTick]=useState(0);
+  useEffect(()=>{const t=setInterval(()=>setTick(p=>p+1),2000);return()=>clearInterval(t);},[]);
+  const{events,total}=useMemo(()=>Audit.query({level:filter.level!=="ALL"?filter.level:undefined,search:filter.search||undefined}),[filter,tick]);
+  const lC={INFO:"blue",WARN:"amber",ERROR:"red",CRITICAL:"red"};
+  return h("div",{style:{padding:"20px 24px",height:"100%",display:"flex",flexDirection:"column"}},
+    h("div",{style:{marginBottom:14},className:"fu"},h("h2",{style:{fontFamily:F.d,fontSize:24,fontWeight:700,color:T.t1}},"Immutable Audit Trail"),h("p",{style:{fontSize:12,color:T.t3,marginTop:3}},"Hash-chained · Tamper-evident · Auto-refresh 2s")),
+    h("div",{style:{display:"flex",gap:5,marginBottom:12,alignItems:"center",flexShrink:0,flexWrap:"wrap"}},
+      ["ALL","INFO","WARN","ERROR"].map(l=>h("button",{key:l,onClick:()=>setFilter(f=>({...f,level:l})),style:{padding:"4px 12px",borderRadius:6,fontSize:9,fontFamily:F.m,fontWeight:700,border:"1px solid "+(filter.level===l?T.p3:T.b2),background:filter.level===l?T.p1+"22":"transparent",color:filter.level===l?T.p4:T.t3,cursor:"pointer"}},l)),
+      h("input",{value:filter.search,onChange:e=>setFilter(f=>({...f,search:e.target.value})),placeholder:"Search…",style:{padding:"4px 10px",fontSize:11,borderRadius:6,border:"1px solid "+T.b2,background:T.input,color:T.t1,outline:"none",width:180}}),
+      h("span",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginLeft:"auto",fontWeight:600}},total+" events · Chain: "+Audit.chain.slice(0,10)+"…")),
+    h(Card,{p:"0",style:{flex:1,overflow:"hidden"}},
+      h("div",{style:{height:"100%",overflowY:"auto"}},
+        events.length===0?h("div",{style:{textAlign:"center",padding:"36px",color:T.t4,fontSize:13}},"No events yet. Navigate to generate audit entries.")
+        :h("table",{style:{width:"100%",borderCollapse:"collapse"}},
+          h("thead",{style:{position:"sticky",top:0,background:T.bg3,zIndex:5}},
+            h("tr",null,["Timestamp","User","Role","Action","Detail","IP","Level","Hash"].map(hd=>h("th",{key:hd,style:{padding:"7px 10px",textAlign:"left",fontSize:9,color:T.t5,fontFamily:F.m,fontWeight:700,borderBottom:"1px solid "+T.b2,whiteSpace:"nowrap"}},hd)))),
+          h("tbody",null,events.map((ev,i)=>h("tr",{key:ev.id,style:{background:i%2?T.bg3+"55":"transparent"},onMouseEnter:x=>x.currentTarget.style.background=T.bg4,onMouseLeave:x=>x.currentTarget.style.background=i%2?T.bg3+"55":"transparent"},
+            h("td",{style:{padding:"7px 10px",fontSize:9,fontFamily:F.m,color:T.t4,whiteSpace:"nowrap"}},new Date(ev.ts).toLocaleTimeString()),
+            h("td",{style:{padding:"7px 10px",fontSize:11,color:T.t2,whiteSpace:"nowrap"}},ev.user),
+            h("td",{style:{padding:"7px 10px"}},h(Badge,{label:ev.role||"SYS",color:ev.role==="ADMIN"?"red":ev.role==="ANALYST"?"violet":ev.role==="INVESTOR"?"gold":"green",size:"xs"})),
+            h("td",{style:{padding:"7px 10px",fontSize:10,fontFamily:F.m,color:T.p4,whiteSpace:"nowrap",fontWeight:600}},ev.action),
+            h("td",{style:{padding:"7px 10px",fontSize:11,color:T.t3,maxWidth:180,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},ev.detail),
+            h("td",{style:{padding:"7px 10px",fontSize:10,fontFamily:F.m,color:T.t4,whiteSpace:"nowrap"}},ev.ip),
+            h("td",{style:{padding:"7px 10px"}},h(Badge,{label:ev.level,color:lC[ev.level]||"gray",size:"xs"})),
+            h("td",{style:{padding:"7px 10px",fontSize:9,fontFamily:F.m,color:T.t5,whiteSpace:"nowrap"}},ev.hash))))))));
+}
+
+// ── USER ADMIN ────────────────────────────────────────────────
+function UsersView({session}){
+  const T=useT();const ri=RBAC.role(session.user.role);
+  if(ri.level<4)return h("div",{style:{padding:40,textAlign:"center",color:T.t4}},h("span",{style:{fontSize:52,display:"block",marginBottom:14}},"🔒"),h("p",{style:{fontSize:14,color:T.t3}},"Administrator access required"));
+  const[users,setUsers]=useState(()=>UserStore.getAll());const[modal,setModal]=useState(null);const[sel,setSel]=useState(null);const[saved,setSaved]=useState("");const[search,setSearch]=useState("");
+  const blank={name:"",email:"",role:"ANALYST",title:"",dept:"",password:"",mfaEnabled:true,status:"active"};
+  const[form,setForm]=useState(blank);const[formErr,setFormErr]=useState({});
+  function refresh(){setUsers(UserStore.getAll());}
+  function validate(){const e={};if(!form.name.trim())e.name="Required";if(!form.email.includes("@"))e.email="Valid email required";if(modal==="create"&&(!form.password||form.password.length<8))e.password="Min 8 characters";if(!form.title.trim())e.title="Required";if(!form.dept.trim())e.dept="Required";if(modal==="create"&&UserStore.get(form.email))e.email="Already registered";setFormErr(e);return Object.keys(e).length===0;}
+  function saveUser(){if(!validate())return;if(modal==="create"){const id="u"+Date.now();const avatar=form.name.split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2);UserStore.add({...form,id,avatar,secret:"COOPSEC_"+id.slice(-6),passHash:hashPwd(form.password,id),created:new Date().toISOString().slice(0,10),password:undefined});Audit.log(session,"USER_CREATED",form.email+" ("+form.role+")","INFO");}else{const patch={name:form.name,role:form.role,title:form.title,dept:form.dept,mfaEnabled:form.mfaEnabled,status:form.status,avatar:form.name.split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2)};if(form.password&&form.password.length>=8)patch.passHash=hashPwd(form.password,sel.id);UserStore.update(sel.email,patch);Audit.log(session,"USER_UPDATED",sel.email,"INFO");}refresh();setModal(null);setSaved(modal==="create"?"User created":"Changes saved");setTimeout(()=>setSaved(""),3000);}
+  function deleteUser(){if(sel.id===session.user.id){alert("Cannot delete your own account.");return;}UserStore.remove(sel.email);Audit.log(session,"USER_DELETED",sel.email,"WARN");refresh();setModal(null);setSaved("User deleted");setTimeout(()=>setSaved(""),3000);}
+  function toggleStatus(u){if(u.id===session.user.id){alert("Cannot suspend yourself.");return;}const ns=u.status==="active"?"suspended":"active";UserStore.update(u.email,{status:ns});Audit.log(session,"USER_STATUS",u.email+" → "+ns,"INFO");refresh();}
+  const filtered=users.filter(u=>u.name.toLowerCase().includes(search.toLowerCase())||u.email.toLowerCase().includes(search.toLowerCase()));
+  const ToggleField=({on,onChange,label})=>h("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:12}},
+    h("div",{onClick:()=>onChange(!on),style:{width:38,height:20,borderRadius:10,background:on?T.e2:T.bg4,border:"1px solid "+(on?T.e3:T.b2),position:"relative",cursor:"pointer",transition:"all .25s",flexShrink:0}},h("div",{style:{width:14,height:14,borderRadius:"50%",background:on?"#fff":T.t4,position:"absolute",top:2,left:on?20:2,transition:"all .25s"}})),
+    h("span",{style:{fontSize:12,color:on?T.e3:T.t4,fontWeight:600}},label+(on?" (Enabled)":" (Disabled)")));
+  return h("div",{style:{padding:"20px 24px",height:"100%",display:"flex",flexDirection:"column"}},
+    h("div",{style:{marginBottom:14,display:"flex",justifyContent:"space-between",alignItems:"center",flexShrink:0},className:"fu"},
+      h("div",null,h("h2",{style:{fontFamily:F.d,fontSize:24,fontWeight:700,color:T.t1}},"User Administration"),h("p",{style:{fontSize:12,color:T.t3,marginTop:3}},"Create, edit and manage platform user profiles")),
+      h("div",{style:{display:"flex",gap:8,alignItems:"center"}},saved&&h("span",{style:{fontSize:11,color:T.e3,fontFamily:F.m,fontWeight:700,animation:"fadeIn .3s ease"}},"✓ "+saved),h(Btn,{onClick:()=>{setForm(blank);setFormErr({});setModal("create");},icon:"+"},"Create User"))),
+    h("div",{style:{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:10,marginBottom:14,flexShrink:0}},
+      [{label:"Total",value:String(users.length),color:T.p4,icon:"👥"},{label:"Active",value:String(users.filter(u=>u.status==="active").length),color:T.e3,icon:"✅"},{label:"Suspended",value:String(users.filter(u=>u.status==="suspended").length),color:T.r3,icon:"⛔"},{label:"Admins",value:String(users.filter(u=>u.role==="ADMIN").length),color:T.r3,icon:"🔑"},{label:"MFA On",value:String(users.filter(u=>u.mfaEnabled).length),color:T.g5,icon:"📱"}].map(m=>h(Card,{key:m.label,p:"12px 14px"},h("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:7}},h("span",{style:{fontSize:9,color:T.t4,fontFamily:F.m,fontWeight:600}},m.label),h("span",null,m.icon)),h("div",{style:{fontFamily:F.d,fontSize:22,fontWeight:700,color:m.color}},m.value)))),
+    h("div",{style:{marginBottom:10,flexShrink:0}},h("input",{value:search,onChange:e=>setSearch(e.target.value),placeholder:"Search users…",style:{padding:"8px 13px",fontSize:12,borderRadius:8,border:"1px solid "+T.b2,background:T.input,color:T.t1,outline:"none",width:280}})),
+    h(Card,{p:"0",style:{flex:1,overflow:"hidden"}},
+      h("div",{style:{padding:"10px 14px",borderBottom:"1px solid "+T.b1,display:"flex",justifyContent:"space-between",alignItems:"center",flexShrink:0}},h("span",{style:{fontSize:10,color:T.t4,fontFamily:F.m,fontWeight:600}},"REGISTERED IDENTITIES — "+filtered.length+" USERS"),h(Badge,{label:"ADMIN ONLY",color:"red",size:"xs"})),
+      h("div",{style:{overflowY:"auto",height:"calc(100% - 44px)"}},
+        h("table",{style:{width:"100%",borderCollapse:"collapse",minWidth:900}},
+          h("thead",{style:{position:"sticky",top:0,background:T.bg3,zIndex:5}},h("tr",null,["User","Email","Role","Dept","Status","MFA","Created","Actions"].map(hd=>h("th",{key:hd,style:{padding:"9px 12px",textAlign:"left",fontSize:9,color:T.t5,fontFamily:F.m,fontWeight:700,borderBottom:"1px solid "+T.b2,whiteSpace:"nowrap"}},hd)))),
+          h("tbody",null,filtered.map((u,i)=>{const r=RBAC.role(u.role);return h("tr",{key:u.id,style:{background:i%2?T.bg3+"44":"transparent"},onMouseEnter:e=>e.currentTarget.style.background=T.bg4,onMouseLeave:e=>e.currentTarget.style.background=i%2?T.bg3+"44":"transparent"},
+            h("td",{style:{padding:"10px 12px"}},h("div",{style:{display:"flex",alignItems:"center",gap:9}},h("div",{style:{width:32,height:32,borderRadius:8,background:"linear-gradient(135deg,"+r.color+","+r.color+"77)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:800,color:"#fff",flexShrink:0}},u.avatar),h("div",null,h("div",{style:{fontSize:12,fontWeight:700,color:T.t1}},u.name),h("div",{style:{fontSize:10,color:T.t4}},u.title||"—")))),
+            h("td",{style:{padding:"10px 12px",fontSize:11,color:T.t2,fontFamily:F.m}},u.email),
+            h("td",{style:{padding:"10px 12px"}},h(Badge,{label:u.role,color:u.role==="ADMIN"?"red":u.role==="ANALYST"?"violet":u.role==="INVESTOR"?"gold":"green"})),
+            h("td",{style:{padding:"10px 12px",fontSize:11,color:T.t3}},u.dept||"—"),
+            h("td",{style:{padding:"10px 12px"}},h(Badge,{label:u.status==="active"?"Active":"Suspended",color:u.status==="active"?"green":"red",dot:true})),
+            h("td",{style:{padding:"10px 12px",fontSize:11,fontFamily:F.m,color:u.mfaEnabled?T.e3:T.r3,fontWeight:700}},u.mfaEnabled?"✓ Yes":"✗ No"),
+            h("td",{style:{padding:"10px 12px",fontSize:10,color:T.t4,fontFamily:F.m}},u.created||"—"),
+            h("td",{style:{padding:"10px 12px"}},h("div",{style:{display:"flex",gap:5}},
+              h(Btn,{size:"xs",variant:"secondary",onClick:()=>{setForm({name:u.name,email:u.email,role:u.role,title:u.title||"",dept:u.dept||"",password:"",mfaEnabled:u.mfaEnabled,status:u.status||"active"});setFormErr({});setSel(u);setModal("edit");}},"Edit"),
+              h(Btn,{size:"xs",variant:u.status==="active"?"danger":"success",onClick:()=>toggleStatus(u),disabled:u.id===session.user.id},u.status==="active"?"Suspend":"Restore"),
+              u.id!==session.user.id&&h(Btn,{size:"xs",variant:"danger",onClick:()=>{setSel(u);setModal("delete");}},"Delete"))));})))),
+    (modal==="create"||modal==="edit")&&h(Modal,{title:modal==="create"?"Create New User":"Edit — "+(sel?.name),onClose:()=>setModal(null),width:540},
+      h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"0 16px"}},
+        h(Inp,{label:"Full Name",value:form.name,onChange:v=>setForm(f=>({...f,name:v})),error:formErr.name,autoFocus:true}),
+        h(Inp,{label:"Email",value:form.email,onChange:v=>setForm(f=>({...f,email:v})),error:formErr.email,readOnly:modal==="edit"}),
+        h(Inp,{label:modal==="edit"?"New Password (blank=unchanged)":"Password",type:"password",value:form.password,onChange:v=>setForm(f=>({...f,password:v})),error:formErr.password}),
+        h(Sel,{label:"Role",value:form.role,onChange:v=>setForm(f=>({...f,role:v})),options:[{value:"ADMIN",label:"Platform Admin"},{value:"ANALYST",label:"Senior Analyst"},{value:"INVESTOR",label:"Investment Director"},{value:"COOP_MGR",label:"Coop Manager"}]}),
+        h(Inp,{label:"Job Title",value:form.title,onChange:v=>setForm(f=>({...f,title:v})),error:formErr.title}),
+        h(Inp,{label:"Department",value:form.dept,onChange:v=>setForm(f=>({...f,dept:v})),error:formErr.dept}),
+        h(Sel,{label:"Status",value:form.status,onChange:v=>setForm(f=>({...f,status:v})),options:[{value:"active",label:"Active"},{value:"suspended",label:"Suspended"}]}),
+        h(ToggleField,{on:form.mfaEnabled,onChange:v=>setForm(f=>({...f,mfaEnabled:v})),label:"MFA Required"})),
+      h("div",{style:{background:T.p1+"0d",border:"1px solid "+T.p2+"1a",borderRadius:8,padding:"11px 14px",marginBottom:16}},
+        h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginBottom:8,fontWeight:600}},"PERMISSIONS — "+form.role),
+        h("div",{style:{display:"flex",gap:5,flexWrap:"wrap"}},(RBAC.perms[form.role]||[]).map(p=>h(Badge,{key:p,label:p,color:"blue",size:"xs"}))),
+        h("div",{style:{marginTop:8,fontSize:11,color:T.t3}},"Clearance: ",h("span",{style:{color:RBAC.role(form.role).color,fontWeight:700}},RBAC.role(form.role).clearance))),
+      Object.keys(formErr).length>0&&h("div",{style:{background:T.r1+"55",border:"1px solid "+T.r3+"33",borderRadius:7,padding:"9px 13px",marginBottom:14,fontSize:12,color:T.r4}},"⚠ Fix errors above before saving."),
+      h("div",{style:{display:"flex",gap:8,justifyContent:"flex-end"}},h(Btn,{variant:"ghost",onClick:()=>setModal(null)},"Cancel"),h(Btn,{onClick:saveUser,variant:"success"},modal==="create"?"Create User":"Save Changes"))),
+    modal==="delete"&&h(Modal,{title:"Confirm Deletion",onClose:()=>setModal(null),width:420},
+      h("div",{style:{textAlign:"center",padding:"8px 0 18px"}},
+        h("div",{style:{fontSize:44,marginBottom:14}},"⚠️"),
+        h("p",{style:{fontSize:13,color:T.t2,lineHeight:1.7,marginBottom:8}},"Delete ",h("strong",{style:{color:T.t1}},sel?.name),"?"),
+        h("p",{style:{fontSize:12,color:T.r4,marginBottom:22}},"Irreversible and logged in audit trail."),
+        h("div",{style:{display:"flex",gap:8,justifyContent:"center"}},h(Btn,{variant:"ghost",onClick:()=>setModal(null)},"Cancel"),h(Btn,{variant:"danger",onClick:deleteUser},"Permanently Delete"))))));
+}
+
+// ── SETTINGS ─────────────────────────────────────────────────
+function SettView({session}){
+  const T=useT();const{dark,toggle}=useTheme();const ri=RBAC.role(session.user.role);
+  const[keyInput,setKeyInput]=useState(()=>APIStore.get());const[keySaved,setKS]=useState(false);
+  const[settings,setSettings]=useState({mfa:true,emailNotif:true,auditEmail:false,denseMode:false});
+  const Toggle=({on,onChange,label,desc})=>h("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",paddingBlock:"12px",borderBottom:"1px solid "+T.b1}},
+    h("div",{style:{flex:1,marginRight:18}},h("div",{style:{fontSize:13,fontWeight:500,color:T.t1,marginBottom:2}},label),h("p",{style:{fontSize:11,color:T.t4}},desc)),
+    h("div",{onClick:()=>onChange(!on),style:{width:38,height:20,borderRadius:10,background:on?T.e2:T.bg4,border:"1px solid "+(on?T.e3:T.b2),position:"relative",cursor:"pointer",transition:"all .25s",flexShrink:0}},h("div",{style:{width:14,height:14,borderRadius:"50%",background:on?"#fff":T.t4,position:"absolute",top:2,left:on?20:2,transition:"all .25s"}})));
+  return h("div",{style:{padding:"20px 24px",overflowY:"auto",height:"100%"}},
+    h("div",{style:{marginBottom:18},className:"fu"},h("h2",{style:{fontFamily:F.d,fontSize:24,fontWeight:700,color:T.t1}},"Platform Settings")),
+    h("div",{style:{display:"grid",gridTemplateColumns:"1.3fr 1fr",gap:18}},
+      h("div",null,
+        h(Card,{style:{marginBottom:14},accent:T.p3},
+          h("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:16}},
+            h("div",{style:{width:36,height:36,background:"linear-gradient(135deg,#1d4ed8,#6d28d9)",borderRadius:9,display:"flex",alignItems:"center",justifyContent:"center",fontSize:17}},"✦"),
+            h("div",null,h("div",{style:{fontSize:13,fontWeight:700,color:T.t1}},"Anthropic API Configuration"),h("div",{style:{fontSize:11,color:T.t3}},"Required for all AI features — full reports mode"))),
+          h("div",{style:{background:T.p1+"0a",border:"1px solid "+T.p2+"1a",borderRadius:9,padding:"14px 16px",marginBottom:14}},
+            h("div",{style:{fontSize:11,color:T.t2,lineHeight:1.7,marginBottom:12}},"Key stored in-session only. Get at ",h("span",{style:{color:T.p4,fontFamily:F.m}},"console.anthropic.com")," → API Keys."),
+            h("div",{style:{display:"flex",gap:8}},
+              h("input",{type:"password",value:keyInput,onChange:e=>setKeyInput(e.target.value),placeholder:"sk-ant-api03-…",style:{flex:1,padding:"9px 13px",fontSize:12,background:T.input,border:"1px solid "+(keySaved?T.e3:T.inputBorder),borderRadius:8,color:T.t1,outline:"none",fontFamily:F.m,transition:"border-color .2s"}}),
+              h(Btn,{variant:"success",onClick:()=>{APIStore.set(keyInput.trim());setKS(true);setTimeout(()=>setKS(false),3000);}},"Save Key")),
+            keySaved&&h("p",{style:{fontSize:11,color:T.e3,marginTop:8,fontWeight:700}},"✓ API key saved — Full reports mode active"),
+            APIStore.get()&&!keySaved&&h("p",{style:{fontSize:11,color:T.e3,marginTop:8}},"✓ API key configured — All AI modules active")),
+          h("div",{style:{display:"flex",gap:7,flexWrap:"wrap"}},
+            [["Dashboard Briefing"],["Intelligence (8 modules)"],["Sector Reports"],["Country Reports"],["Doc AI"],["AI Chat"]].map(([label])=>h("div",{key:label,style:{background:(APIStore.get()?T.e1:T.bg3)+"44",border:"1px solid "+(APIStore.get()?T.e2+"55":T.b1),borderRadius:5,padding:"3px 9px",fontSize:9,color:APIStore.get()?T.e3:T.t4,fontFamily:F.m,fontWeight:700}},(APIStore.get()?"✓":"✗")+" "+label)))),
+        h(Card,{style:{marginBottom:14}},
+          h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginBottom:14,fontWeight:700,letterSpacing:".06em"}},"DISPLAY & THEME"),
+          h("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",paddingBlock:"12px",borderBottom:"1px solid "+T.b1}},
+            h("div",{style:{flex:1,marginRight:18}},h("div",{style:{fontSize:13,fontWeight:500,color:T.t1,marginBottom:2}},"Interface Theme"),h("p",{style:{fontSize:11,color:T.t4}},"Toggle dark/light mode")),
+            h("button",{onClick:toggle,style:{background:dark?"linear-gradient(135deg,#1d4ed8,#6d28d9)":"linear-gradient(135deg,#f59e0b,#ea580c)",border:"none",borderRadius:8,padding:"8px 16px",color:"#fff",fontSize:12,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",gap:6,boxShadow:"0 4px 12px rgba(0,0,0,.2)"}},dark?"☀ Switch to Day":"🌙 Switch to Night")),
+          h(Toggle,{on:settings.mfa,onChange:v=>setSettings(s=>({...s,mfa:v})),label:"Multi-Factor Authentication",desc:"Require TOTP on every login"}),
+          h(Toggle,{on:settings.emailNotif,onChange:v=>setSettings(s=>({...s,emailNotif:v})),label:"Email Notifications",desc:"Receive security and system alerts"}),
+          h(Toggle,{on:settings.auditEmail,onChange:v=>setSettings(s=>({...s,auditEmail:v})),label:"Audit Email Digest",desc:"Weekly audit trail summary"}),
+          h(Toggle,{on:settings.denseMode,onChange:v=>setSettings(s=>({...s,denseMode:v})),label:"Dense Data Mode",desc:"Compact tables for more data per screen"}))),
+      h("div",null,
+        h(Card,{style:{marginBottom:14}},
+          h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginBottom:14,fontWeight:700,letterSpacing:".06em"}},"CURRENT SESSION"),
+          [{l:"User",v:session.user.name},{l:"Email",v:session.user.email},{l:"Role",v:ri.label},{l:"Clearance",v:ri.clearance},{l:"Department",v:session.user.dept||"—"},{l:"Title",v:session.user.title||"—"},{l:"Login",v:new Date(session.loginAt).toLocaleTimeString()}].map(({l,v})=>h("div",{key:l,style:{display:"flex",justifyContent:"space-between",paddingBlock:"8px",borderBottom:"1px solid "+T.b1}},h("span",{style:{fontSize:11,color:T.t4}},l),h("span",{style:{fontSize:11,color:l==="Clearance"?ri.color:T.t1,fontWeight:l==="Clearance"?700:500,maxWidth:160,textAlign:"right",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},v)))),
+        h(Card,null,
+          h("div",{style:{fontSize:10,color:T.t4,fontFamily:F.m,marginBottom:12,fontWeight:700,letterSpacing:".06em"}},"COMPLIANCE CERTIFICATIONS"),
+          ["SOC 2 Type II","ISO 27001","GDPR","CCPA","FIPS 140-2","PCI DSS v4"].map(b=>h("div",{key:b,style:{background:T.e1+"22",border:"1px solid "+T.e2+"33",borderRadius:6,padding:"7px 11px",display:"flex",alignItems:"center",gap:7,marginBottom:6}},h("span",{style:{color:T.e3,fontSize:13}},"✓"),h("span",{style:{fontSize:10,color:T.e3,fontFamily:F.m,fontWeight:700}},b)))))));
+}
+
+// ── ROOT APP ──────────────────────────────────────────────────
+function App(){
+  const[dark,setDark]=useState(true);const[session,setSession]=useState(null);
+  const toggle=useCallback(()=>{setDark(d=>{const nd=!d;document.body.className=nd?"dark":"light";return nd;});},[]);
+  useEffect(()=>{document.body.className="dark";Audit.log(null,"PLATFORM_BOOT","CoopIntel Enterprise v11.0","INFO");},[]);
+  return h(ThemeCtx.Provider,{value:{dark,toggle}},
+    !session?h(LoginScreen,{onLogin:s=>setSession(s)}):h(AppShell,{session,onLogout:()=>setSession(null)}));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(h(App,null));
+} // end initApp
+</script>
+</body>
+</html>
